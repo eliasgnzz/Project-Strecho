@@ -1,0 +1,6 @@
+{
+  "name": "PROJECT ESTRECHO — Fundación v0.1",
+  "description": "Base técnica modular, desacoplada y preparada para multijugador de PROJECT ESTRECHO, videojuego shooter de supervivencia RPG de mundo abierto.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
