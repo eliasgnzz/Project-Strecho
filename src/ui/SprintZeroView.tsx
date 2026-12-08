@@ -32,6 +32,7 @@ import {
   PlatformProfileId,
 } from '../engine/kernel';
 import { EngineSnapshot } from '../engine/useEngine';
+import { SprintQualityGatesPanel } from './SprintQualityGatesPanel';
 
 interface SprintZeroViewProps {
   snapshot: EngineSnapshot;
@@ -139,7 +140,9 @@ export const SprintZeroView: React.FC<SprintZeroViewProps> = ({ snapshot }) => {
             <div className="flex flex-wrap items-center gap-2 text-xs font-mono-tabular text-[#8B94A3]">
               <span className="text-amber-300 font-semibold">{S0_DOCUMENT_CONTROL.code}</span>
               <span aria-hidden="true">·</span>
-              <span className="text-emerald-300 font-semibold">{S0_DOCUMENT_CONTROL.status}</span>
+              <span className="text-emerald-300 font-semibold">
+                {S0_DOCUMENT_CONTROL.status} · GATES A–D PASS
+              </span>
               <span aria-hidden="true">·</span>
               <span>{S0_DOCUMENT_CONTROL.sprintWindow}</span>
               <span aria-hidden="true">·</span>
@@ -591,6 +594,7 @@ export const SprintZeroView: React.FC<SprintZeroViewProps> = ({ snapshot }) => {
       {/* VIEW 4: DOR, DOD & VALIDATION CHECKLIST */}
       {subView === 'dor_dod_validation' && (
         <div className="space-y-6">
+          <SprintQualityGatesPanel snapshot={snapshot} mode="sprint" sprintId="SPRINT_0" />
           {[
             { title: 'Definition of Ready (DoR — Arranque Sprint 0)', items: S0_DOR_CHECKLIST },
             { title: 'Definition of Done (DoD — Terminación Entregable)', items: S0_DOD_CHECKLIST },

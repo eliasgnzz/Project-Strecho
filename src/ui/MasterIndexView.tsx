@@ -14,6 +14,10 @@ import {
 import { EngineSnapshot } from '../engine/useEngine';
 
 type ArchitectureSectionTab =
+  | 'gates'
+  | 's4'
+  | 's3'
+  | 's2'
   | 's1'
   | 'wmpr'
   | 's0'

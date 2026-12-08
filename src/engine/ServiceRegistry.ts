@@ -43,6 +43,7 @@ export const SYSTEM_TOKENS = {
   DAY_NIGHT: 'DayNightManager',
   WEATHER: 'WeatherManager',
   WORLD: 'WorldManager',
+  WORLD_STREAMING: 'WorldStreamingManager',
   PLAYER: 'PlayerManager',
   INVENTORY: 'InventoryManager',
   FACTION_ECONOMY: 'FactionEconomyManager',
@@ -51,6 +52,8 @@ export const SYSTEM_TOKENS = {
   BUILDING: 'BuildingManager',
   QUEST: 'QuestManager',
   AI: 'AIManager',
+  CHARACTER_FRAMEWORK: 'CharacterFrameworkManager',
+  SURVIVAL: 'SurvivalManager',
   LIVE_OPS: 'LiveOpsManager',
   GAME: 'GameManager',
 } as const;

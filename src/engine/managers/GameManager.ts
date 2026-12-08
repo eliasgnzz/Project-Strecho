@@ -22,6 +22,9 @@ import { UIManager } from './UIManager';
 import { VehicleManager } from './VehicleManager';
 import { WeatherManager } from './WeatherManager';
 import { WorldManager } from './WorldManager';
+import { WorldStreamingManager } from './WorldStreamingManager';
+import { CharacterFrameworkManager } from './CharacterFrameworkManager';
+import { SurvivalManager } from './SurvivalManager';
 
 export interface NewSessionConfig {
   slotName: string;
@@ -145,6 +148,16 @@ export class GameManager implements ISystem {
     worldManager.initializeWorldInstance(config.worldSeed, config.authorityMode);
     aiManager.spawnWorldPopulation();
     playerManager.spawnPlayerSession(config.authorityMode);
+    const streamingManager = this.registry.resolve<WorldStreamingManager>(
+      SYSTEM_TOKENS.WORLD_STREAMING
+    );
+    streamingManager.buildQuadrantRegistry();
+    const spawnedPlayer = playerManager.getState();
+    streamingManager.recomputeStreamingImmediate(spawnedPlayer.x, spawnedPlayer.y, 'ring');
+    this.registry
+      .resolve<CharacterFrameworkManager>(SYSTEM_TOKENS.CHARACTER_FRAMEWORK)
+      .rebuildUniverseEntities();
+    this.registry.resolve<SurvivalManager>(SYSTEM_TOKENS.SURVIVAL).syncEntityRegistry();
     saveManager.saveToSlot(null, this.currentSessionName);
 
     uiManager.closePanel();
@@ -176,6 +189,10 @@ export class GameManager implements ISystem {
     }
 
     aiManager.spawnWorldPopulation();
+    this.registry
+      .resolve<CharacterFrameworkManager>(SYSTEM_TOKENS.CHARACTER_FRAMEWORK)
+      .rebuildUniverseEntities();
+    this.registry.resolve<SurvivalManager>(SYSTEM_TOKENS.SURVIVAL).syncEntityRegistry();
     this.playTimeSeconds = loaded.metadata.playTimeSeconds;
     this.currentSessionName = loaded.metadata.slotName;
     uiManager.closePanel();
@@ -496,13 +513,19 @@ export class GameManager implements ISystem {
           playerManager.setCrouching(false);
         }
 
-        const speed = playerManager.isVaulting()
+        const survivalMultiplier =
+          this.registry
+            .resolve<SurvivalManager>(SYSTEM_TOKENS.SURVIVAL)
+            .getPlayerSurvivalState()?.progressivePenalties.moveSpeedMultiplier ?? 1;
+
+        const baseSpeed = playerManager.isVaulting()
           ? 205
           : sprinting
             ? 235
             : player.isCrouching
               ? 92
               : 155;
+        const speed = baseSpeed * survivalMultiplier;
 
         const nextX = Math.max(
           455,

@@ -44,6 +44,25 @@ import {
   S1_ALL_SECTIONS,
   S1_BACKLOG_TASKS,
 } from '../../docs/sprintOne';
+import {
+  S2_ADR_RECORDS,
+  S2_ALL_CHAPTERS,
+  S2_BACKLOG_TASKS,
+  S2_PLATFORM_BUDGETS,
+} from '../../docs/sprintTwo';
+import {
+  S3_ADR_RECORDS,
+  S3_ALL_CHAPTERS,
+  S3_BACKLOG_TASKS,
+} from '../../docs/sprintThree';
+import {
+  S4_ADR_RECORDS,
+  S4_ALL_CHAPTERS,
+  S4_BACKLOG_TASKS,
+} from '../../docs/sprintFour';
+import { SURVIVAL_CONSUMABLES_CATALOG } from '../survival/SurvivalBalanceConfig';
+import { CHARACTER_DEFINITIONS } from '../character/CharacterRegistry';
+import { SPRINT_QUALITY_GATE_RECORDS } from '../../docs/sprintQualityGates';
 import { MASTER_INDEX_SECTIONS } from '../../docs/masterIndex';
 import {
   BuildingBlueprintDefinition,
@@ -211,6 +230,71 @@ export class DataManager implements ISystem {
       'sprint_one_adrs',
       1,
       S1_ADR_RECORDS as unknown as Array<{ id: string }>
+    );
+    this.registerTable(
+      'sprint_two_streaming',
+      1,
+      S2_ALL_CHAPTERS as unknown as Array<{ id: string }>
+    );
+    this.registerTable(
+      'sprint_two_budgets',
+      1,
+      S2_PLATFORM_BUDGETS as unknown as Array<{ id: string }>
+    );
+    this.registerTable(
+      'sprint_two_backlog',
+      1,
+      S2_BACKLOG_TASKS as unknown as Array<{ id: string }>
+    );
+    this.registerTable(
+      'sprint_two_adrs',
+      1,
+      S2_ADR_RECORDS as unknown as Array<{ id: string }>
+    );
+    this.registerTable(
+      'sprint_quality_gates',
+      1,
+      SPRINT_QUALITY_GATE_RECORDS as unknown as Array<{ id: string }>
+    );
+    this.registerTable(
+      'sprint_three_characters',
+      1,
+      S3_ALL_CHAPTERS as unknown as Array<{ id: string }>
+    );
+    this.registerTable(
+      'sprint_three_archetypes',
+      1,
+      CHARACTER_DEFINITIONS.map((d) => ({ ...d, id: d.definitionId })) as unknown as Array<{ id: string }>
+    );
+    this.registerTable(
+      'sprint_three_backlog',
+      1,
+      S3_BACKLOG_TASKS as unknown as Array<{ id: string }>
+    );
+    this.registerTable(
+      'sprint_three_adrs',
+      1,
+      S3_ADR_RECORDS as unknown as Array<{ id: string }>
+    );
+    this.registerTable(
+      'sprint_four_survival',
+      1,
+      S4_ALL_CHAPTERS as unknown as Array<{ id: string }>
+    );
+    this.registerTable(
+      'sprint_four_consumables',
+      1,
+      SURVIVAL_CONSUMABLES_CATALOG as unknown as Array<{ id: string }>
+    );
+    this.registerTable(
+      'sprint_four_backlog',
+      1,
+      S4_BACKLOG_TASKS as unknown as Array<{ id: string }>
+    );
+    this.registerTable(
+      'sprint_four_adrs',
+      1,
+      S4_ADR_RECORDS as unknown as Array<{ id: string }>
     );
   }
 

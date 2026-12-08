@@ -234,16 +234,21 @@ export const GameWorldCanvas: React.FC<GameWorldCanvasProps> = ({ snapshot }) =>
         }
       }
 
-      // 7. World Obstacles (Walls, Bunkers, Houses, Trees, Rocks)
+      // 7. World Obstacles (Walls, Bunkers, Houses, Trees, Rocks) with Frustum + Ring Culling
+      let culledObstacles = 0;
+      let drawnEntities = 0;
       for (const obs of engine.worldManager.getObstacles()) {
         if (
           obs.x + obs.w < camX ||
           obs.x > camX + w ||
           obs.y + obs.h < camY ||
-          obs.y > camY + h
+          obs.y > camY + h ||
+          !engine.worldStreamingManager.isPointInActiveStreamingRing(obs.x, obs.y)
         ) {
+          culledObstacles++;
           continue;
         }
+        drawnEntities++;
         if (obs.kind === 'tree') {
           const cx = obs.x + obs.w / 2;
           const cy = obs.y + obs.h / 2;
@@ -490,9 +495,56 @@ export const GameWorldCanvas: React.FC<GameWorldCanvasProps> = ({ snapshot }) =>
         }
       }
 
+      // 13B. Optional 400x400m World Streaming Debug Overlay (toggleable from HUD / Monitor)
+      if (engine.worldStreamingManager.isDebugOverlayEnabled()) {
+        const predKeys = new Set(engine.worldStreamingManager.getPredictiveKeys());
+        for (const quad of engine.worldStreamingManager.getAllQuadrants()) {
+          if (
+            quad.maxX < camX ||
+            quad.minX > camX + w ||
+            quad.maxY < camY ||
+            quad.minY > camY + h
+          ) {
+            continue;
+          }
+          ctx.strokeStyle = predKeys.has(quad.sectorKey)
+            ? 'rgba(56, 189, 248, 0.7)'
+            : quad.phase === 'READY'
+              ? 'rgba(16, 185, 129, 0.55)'
+              : 'rgba(245, 158, 11, 0.45)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(quad.minX, quad.minY, 400, 400);
+
+          ctx.fillStyle = 'rgba(248, 250, 252, 0.78)';
+          ctx.font = '600 11px "JetBrains Mono", monospace';
+          ctx.textAlign = 'left';
+          ctx.fillText(
+            `${quad.sectorKey} [${quad.phase}] · ${quad.regionName}`,
+            quad.minX + 12,
+            quad.minY + 22
+          );
+        }
+
+        const vel = engine.worldStreamingManager.getVelocityVector();
+        if (vel.speed > 15) {
+          ctx.strokeStyle = '#38BDF8';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(player.x, player.y);
+          ctx.lineTo(player.x + vel.vx * 1.4, player.y + vel.vy * 1.4);
+          ctx.stroke();
+        }
+      }
+
+      engine.worldStreamingManager.reportRenderFrameStats(culledObstacles, drawnEntities);
+
       ctx.restore();
 
-      // 14. Day / Night & Weather Atmospheric Overlay
+      // 14. Regional Biome Lighting, Day/Night & Weather Atmospheric Overlay
+      const regionAtmo = engine.worldStreamingManager.getActiveRegionAtmosphere();
+      ctx.fillStyle = regionAtmo.tintColorRgba;
+      ctx.fillRect(0, 0, w, h);
+
       const phase = engine.dayNightManager.getCurrentPhase();
       const darknessAlpha =
         phase === 'NIGHT' ? 0.48 : phase === 'DUSK' ? 0.25 : phase === 'DAWN' ? 0.16 : 0;
@@ -503,7 +555,8 @@ export const GameWorldCanvas: React.FC<GameWorldCanvasProps> = ({ snapshot }) =>
 
       const weather = engine.weatherManager.getCurrentCondition();
       if (weather === 'FOG') {
-        ctx.fillStyle = 'rgba(148, 163, 184, 0.08)';
+        const fogAlpha = Math.min(0.24, 0.06 + regionAtmo.fogBias * 0.4);
+        ctx.fillStyle = `rgba(148, 163, 184, ${fogAlpha.toFixed(2)})`;
         ctx.fillRect(0, 0, w, h);
       } else if (weather === 'RAIN' || weather === 'STORM') {
         ctx.strokeStyle = 'rgba(186, 230, 253, 0.22)';

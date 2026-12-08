@@ -119,9 +119,18 @@ export const InGameShell: React.FC<InGameShellProps> = ({
           <span className="hidden md:inline text-xs font-mono-tabular text-amber-400">
             {player.credits} CR
           </span>
-          <span className="hidden xl:inline px-2 py-0.5 rounded bg-[#161B23] border border-[#28303D] text-[11px] font-mono-tabular text-[#8B94A3]">
-            {player.currentSectorKey} · {player.movementState}
-          </span>
+          <button
+            type="button"
+            onClick={() => engine.worldStreamingManager.toggleDebugOverlay()}
+            title={isEs ? 'Alternar rejilla 400×400m de Streaming' : 'Toggle 400x400m Streaming Grid'}
+            className={`hidden xl:inline px-2 py-0.5 rounded border text-[11px] font-mono-tabular cursor-pointer transition-colors ${
+              engine.worldStreamingManager.isDebugOverlayEnabled()
+                ? 'bg-emerald-950/70 border-emerald-500/60 text-emerald-300'
+                : 'bg-[#161B23] border-[#28303D] text-[#8B94A3] hover:text-[#E6E8EC]'
+            }`}
+          >
+            {player.currentSectorKey} · {engine.worldStreamingManager.getActiveRegionAtmosphere().regionName} · {player.movementState}
+          </button>
         </div>
 
         {/* Tracked Quest & Environmental Readout */}

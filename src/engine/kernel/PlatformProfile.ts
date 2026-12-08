@@ -1,6 +1,7 @@
 import { S0_PLATFORM_PROFILES, SprintZeroPlatformBudget } from '../../docs/sprintZero';
 
 export type PlatformProfileId = SprintZeroPlatformBudget['profileId'];
+export type PlatformBudgetSpec = SprintZeroPlatformBudget;
 
 export interface RemoteConfigFlags {
   readonly telemetrySampleRate: number;

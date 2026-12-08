@@ -251,6 +251,18 @@ export interface SaveGamePayload {
   checksum: string;
 }
 
+export type SectorLifecyclePhase = 'UNLOADED' | 'QUEUED' | 'LOADING' | 'READY' | 'UNLOADING';
+
+export interface ISectorStreamable {
+  readonly sectorKey: string;
+  readonly gridX: number;
+  readonly gridZ: number;
+  readonly lifecyclePhase: SectorLifecyclePhase;
+  onSectorLoadRequested(): Promise<void> | void;
+  onSectorActivated(): void;
+  onSectorUnloadRequested(): Promise<void> | void;
+}
+
 export interface EngineEventMap {
   'engine:lifecycle_changed': {
     previous: EngineLifecycleState;
@@ -300,6 +312,26 @@ export interface EngineEventMap {
   'world:sector_requested': {
     sectorX: number;
     sectorZ: number;
+  };
+  'streaming:quadrant_state_changed': {
+    sectorKey: string;
+    previous: SectorLifecyclePhase;
+    current: SectorLifecyclePhase;
+    reason: 'ring' | 'predictive' | 'hysteresis_unload' | 'manual_debug';
+  };
+  'streaming:region_changed': {
+    sectorKey: string;
+    regionId: string;
+    regionName: string;
+  };
+  'streaming:budget_warning': {
+    profileId: string;
+    metric: 'ram' | 'vram' | 'concurrent_loads';
+    currentValue: number;
+    budgetLimit: number;
+  };
+  'streaming:debug_toggled': {
+    enabled: boolean;
   };
   'world:poi_discovered': {
     poiId: string;
@@ -416,6 +448,37 @@ export interface EngineEventMap {
     passLevel: number;
     farosBalance: number;
     loyaltyStreakDays: number;
+  };
+  'quality:gates_evaluated': {
+    sprintId: 'SPRINT_0' | 'SPRINT_1' | 'SPRINT_2' | 'SPRINT_3' | 'SPRINT_4';
+    overallPassed: boolean;
+    passedGates: number;
+    totalGates: number;
+  };
+  'character:component_updated': {
+    entityId: string;
+    componentKind: string;
+    summary: string;
+  };
+  'survival:state_updated': {
+    entityId: string;
+    tier: 'OPTIMAL' | 'STRESSED' | 'IMPAIRED' | 'CRITICAL';
+    bodyTempC: number;
+    inShelter: boolean;
+  };
+  'survival:condition_changed': {
+    entityId: string;
+    conditionId: string;
+    active: boolean;
+  };
+  'survival:consumable_used': {
+    entityId: string;
+    consumableId: string;
+    itemId: string;
+  };
+  'survival:balance_updated': {
+    presetId: string;
+    configId: string;
   };
 }
 

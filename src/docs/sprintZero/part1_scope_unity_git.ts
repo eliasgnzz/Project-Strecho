@@ -40,7 +40,7 @@ export const S0_DOCUMENT_CONTROL: SprintZeroDocumentControl = {
   executiveSummary:
     'Sprint 0 (PE-S0-1.0) inaugura la producción técnica real de PROJECT ESTRECHO cerrando el puente entre la especificación aprobada (12 documentos oficiales) y el repositorio Unity 6 LTS + servidor autoritativo. Establece los límites modulares `.asmdef`, Git Flow, pipeline CI/CD automatizado, Bootstrap determinista, Service Locator + Contenedor DI explícito sin magia oculta, EventBus tipado, Save System versionado ISaveable con escritura atómica, SceneLoader con Addressables y streaming base 400×400m, perfiles estrictos de PC/Tablet/Móvil (6 GB RAM), Remote Config anti-P2W, observabilidad sin PII y las puertas técnicas exigidas para habilitar el hito M2 Vertical Slice sin deuda técnica crítica.',
   closureStatement:
-    'Al superar al 100 % la Checklist de Validación (CHK-S0-01..12) y los Criterios Definition of Done (DoD), el Kernel de PROJECT ESTRECHO queda sellado en rama `main` con build verde reproducible en PC, Android (6 GB RAM) e iOS/Tablet, habilitando formalmente la apertura del Sprint 1 — Vertical Slice (M2).',
+    'Al superar las 4 Puertas de Calidad oficiales — Gate A (Funcional), Gate B (Rendimiento), Gate C (QA con 0 Sev-0/Sev-1) y Gate D (Integración con Biblias, WMP 1.0 y MDP 1.0) — además de la Checklist (CHK-S0-01..06) y DoD, el Kernel de PROJECT ESTRECHO queda sellado y certificado en rama `main` para PC, Tablet y Android (6 GB RAM), habilitando formalmente Sprint 1 (M2).',
 };
 
 export const S0_PARTS: readonly SprintZeroPartMeta[] = [

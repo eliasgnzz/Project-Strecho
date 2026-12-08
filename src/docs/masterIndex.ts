@@ -42,7 +42,7 @@ export interface OfficialDocumentEntry {
   readonly category: DocumentStageCategory;
   readonly responsibility: string;
   readonly filePath: string | null;
-  readonly viewerTabId: 's1' | 'wmpr' | 's0' | 'ai' | 'mi' | 'mdp' | 'sm' | 'qa' | 'pr' | 'sim' | 'au' | 'gdb' | 'tb' | 'ab' | 'nb' | 'liveops' | null;
+  readonly viewerTabId: 'gates' | 's4' | 's3' | 's2' | 's1' | 'wmpr' | 's0' | 'ai' | 'mi' | 'mdp' | 'sm' | 'qa' | 'pr' | 'sim' | 'au' | 'gdb' | 'tb' | 'ab' | 'nb' | 'liveops' | null;
   readonly chapterOrSectionCount: string;
   readonly dependencies: readonly string[];
 }
@@ -78,7 +78,7 @@ export interface MasterTraceabilityEntry {
   readonly relatedChapters: string;
   readonly potentialImpact: string;
   readonly reviewStatus: 'Aprobado' | 'En Desarrollo' | 'Planificado';
-  readonly viewerTabId: 's1' | 'wmpr' | 's0' | 'ai' | 'mdp' | 'sm' | 'qa' | 'pr' | 'sim' | 'au' | 'gdb' | 'tb' | 'ab' | 'nb' | 'liveops' | null;
+  readonly viewerTabId: 'gates' | 's4' | 's3' | 's2' | 's1' | 'wmpr' | 's0' | 'ai' | 'mdp' | 'sm' | 'qa' | 'pr' | 'sim' | 'au' | 'gdb' | 'tb' | 'ab' | 'nb' | 'liveops' | null;
 }
 
 export interface MasterChangeLogEntry {
@@ -165,6 +165,22 @@ export const MASTER_INDEX_CONTROL: MasterIndexControl = {
       statement: 'La calidad tendrá prioridad sobre la cantidad de contenido.',
       operationalEnforcement:
         'Se rechaza contenido de relleno en misiones, sistemas redundantes o assets sin intención artística/narrativa clara.',
+    },
+    {
+      ruleNumber: 6,
+      title: 'Cierre de Sprint por Puertas de Calidad (Gates A–D · S3+ Gates A–E)',
+      statement:
+        'Ningún sprint puede declararse cerrado únicamente por porcentaje completado sin superar simultáneamente Gate A (Funcional), Gate B (Arquitectura / Rendimiento), Gate C (Rendimiento / QA), Gate D (QA / Integración) y desde Sprint 3 Gate E (Integración Total).',
+      operationalEnforcement:
+        'Verificación obligatoria en SprintQualityGates antes de firmar acta de cierre o habilitar la apertura del sprint siguiente.',
+    },
+    {
+      ruleNumber: 7,
+      title: 'Regla Permanente de Reutilización (Sprint 3+)',
+      statement:
+        'Ningún sistema podrá implementarse de forma aislada. Todo componente deberá diseñarse pensando en su reutilización por el jugador, NPCs, IA, herramientas internas y futuras expansiones.',
+      operationalEnforcement:
+        'Auditada obligatoriamente en Gate B (Arquitectura) sobre grafos .asmdef y componentes compartidos antes de admitir entregas en main.',
     },
   ],
   committeeGateSteps: [
@@ -456,6 +472,48 @@ export const OFFICIAL_DOCUMENT_CATALOG: readonly OfficialDocumentEntry[] = [
     viewerTabId: 's1',
     chapterOrSectionCount: '50 apartados · 5 .asmdef · 6 Backlogs · 8 ADR-S1 · Loop Vivo',
     dependencies: ['PE-MI-1.0', 'PE-S0-1.0', 'PE-WMP-1.0', 'PE-MDP-1.0'],
+  },
+  {
+    id: 'doc_sprint_2',
+    code: 'PE-S2-1.0',
+    title: 'Sprint 2 — World Streaming Foundation',
+    version: '1.0',
+    status: 'APROBADA',
+    statusLabel: 'Completado · Streaming Mundo Abierto M2',
+    category: 'Documentos Fundacionales',
+    responsibility: 'Infraestructura tecnológica oficial del mundo abierto continuo (No Biblia): malla 400×400 m (escalable >100 km²), predicción vectorial, descarga por histéresis 40 m, Addressables, Spawners/Pooling, LOD/Occlusion/Frustum, presupuestos cerrados PC/Tablet/Mobile, WorldStreamingManager y Monitor 8×8.',
+    filePath: '/SPRINT_2_WORLD_STREAMING.md',
+    viewerTabId: 's2',
+    chapterOrSectionCount: '50 capítulos · 5 .asmdef · 5 Backlogs · 8 ADR-S2 · Motor Vivo',
+    dependencies: ['PE-MI-1.0', 'PE-S0-1.0', 'PE-WMP-1.0', 'PE-S1-1.0', 'PE-TB-1.0'],
+  },
+  {
+    id: 'doc_sprint_3',
+    code: 'PE-S3-1.0',
+    title: 'Sprint 3 — Character Framework',
+    version: '1.0',
+    status: 'APROBADA',
+    statusLabel: 'Completado · Character Framework M3 (Gates A–E)',
+    category: 'Documentos Fundacionales',
+    responsibility: 'Framework Universal de Personajes basado en composición (15 componentes compartidos por Jugador, Civiles, Comerciantes, Policías, Militares, 7 Facciones, Infectados, Fauna, Personajes Especiales y Entidades Futuras), 50 capítulos con 16 campos, 5 .asmdef, UML/Mermaid, C#, 7 Backlogs, DoR/DoD, 8 ADR-S3, Gates A–E y Regla Permanente de Reutilización.',
+    filePath: '/SPRINT_3_CHARACTER_FRAMEWORK.md',
+    viewerTabId: 's3',
+    chapterOrSectionCount: '50 capítulos (16 campos) · 5 .asmdef · 7 Backlogs · Gates A–E',
+    dependencies: ['PE-MI-1.0', 'PE-S0-1.0', 'PE-S1-1.0', 'PE-S2-1.0', 'PE-WMP-1.0', 'PE-TB-1.0', 'PE-AB-1.0', 'PE-NB-1.0'],
+  },
+  {
+    id: 'doc_sprint_4',
+    code: 'PE-S4-1.0',
+    title: 'Sprint 4 — Survival Framework',
+    version: '1.0',
+    status: 'APROBADA',
+    statusLabel: 'Completado · Survival Framework M4 (Gates A–E)',
+    category: 'Documentos Fundacionales',
+    responsibility: 'Framework Universal de Supervivencia (Intermedio con Profundidad: Survival with Purpose) reutilizable sobre Character Framework (#23 ISystem + ISaveable + IReplicable), 50 capítulos con 16 campos, 5 .asmdef, Mermaid/C#, 6 Backlogs, DoR/DoD, 8 ADR-S4, Live Balance Studio y Gates A–E.',
+    filePath: '/SPRINT_4_SURVIVAL_FRAMEWORK.md',
+    viewerTabId: 's4',
+    chapterOrSectionCount: '50 capítulos (16 campos) · 5 .asmdef · 6 Backlogs · Gates A–E',
+    dependencies: ['PE-MI-1.0', 'PE-S0-1.0', 'PE-S1-1.0', 'PE-S2-1.0', 'PE-S3-1.0', 'PE-WMP-1.0', 'PE-GDB-1.0', 'PE-TB-1.0'],
   },
   {
     id: 'doc_corporate',
@@ -876,6 +934,36 @@ export const MASTER_TRACEABILITY_SUMMARY: readonly MasterTraceabilityEntry[] = [
     reviewStatus: 'Aprobado',
     viewerTabId: 's1',
   },
+  {
+    id: 'tr_sprint_2',
+    document: 'Sprint 2 — World Streaming Foundation (PE-S2-1.0)',
+    code: 'PE-S2-1.0',
+    dependencies: ['PE-MI-1.0', 'PE-S0-1.0', 'PE-WMP-1.0', 'PE-S1-1.0', 'PE-TB-1.0', 'PE-AB-1.0', 'PE-AU-1.0', 'PE-QA-1.0'],
+    relatedChapters: 'S2-01 a S2-50 · 5 .asmdef · UML + 3 Mermaid · Presupuestos PC/Tablet/Mobile · 5 Backlogs · 8 ADR-S2',
+    potentialImpact: 'Habilita el mundo abierto continuo sin pantallas de carga sobre los 64 cuadrantes oficiales (400×400 m) y escalado >100 km² manteniendo intacto el canon.',
+    reviewStatus: 'Aprobado',
+    viewerTabId: 's2',
+  },
+  {
+    id: 'tr_sprint_3',
+    document: 'Sprint 3 — Character Framework (PE-S3-1.0)',
+    code: 'PE-S3-1.0',
+    dependencies: ['PE-MI-1.0', 'PE-S0-1.0', 'PE-S1-1.0', 'PE-S2-1.0', 'PE-WMP-1.0', 'PE-TB-1.0', 'PE-AB-1.0', 'PE-NB-1.0', 'PE-AU-1.0', 'PE-QA-1.0'],
+    relatedChapters: 'S3-01 a S3-50 · 15 Componentes · 10 Categorías · 5 .asmdef · 7 Backlogs · Gates A–E · 8 ADR-S3',
+    potentialImpact: 'Establece el Character Framework Universal y la Regla Permanente de Reutilización de componentes en Sprint 3+ habilitando Combate/IA/Facciones de Sprint 4 sin tocar Biblias ni WMP.',
+    reviewStatus: 'Aprobado',
+    viewerTabId: 's3',
+  },
+  {
+    id: 'tr_sprint_4',
+    document: 'Sprint 4 — Survival Framework (PE-S4-1.0)',
+    code: 'PE-S4-1.0',
+    dependencies: ['PE-MI-1.0', 'PE-S0-1.0', 'PE-S1-1.0', 'PE-S2-1.0', 'PE-S3-1.0', 'PE-WMP-1.0', 'PE-GDB-1.0', 'PE-TB-1.0', 'PE-QA-1.0'],
+    relatedChapters: 'S4-01 a S4-50 · 8 Estados Alterados · 5 .asmdef · 6 Backlogs · Gates A–E · 8 ADR-S4',
+    potentialImpact: 'Implementa la supervivencia universal reutilizable (Jugador/NPC/Fauna), curvas progresivas no punitivas y balance por datos habilitando Sprint 5 sin modificar Biblias ni WMP.',
+    reviewStatus: 'Aprobado',
+    viewerTabId: 's4',
+  },
 ];
 
 export const MASTER_CHANGE_LOG: readonly MasterChangeLogEntry[] = [
@@ -1038,5 +1126,45 @@ export const MASTER_CHANGE_LOG: readonly MasterChangeLogEntry[] = [
     affectedBibles: ['Sprint 1 — Core Gameplay Framework (PE-S1-1.0)', 'Master Index 1.0 (Sin alterar Biblias 1–8 ni WMP 1.0)'],
     impactAssessment: 'Primer loop vertical 100 % jugable verificado y conectado con cuadrantes 400×400 m; proyecto listo para iniciar Sprint 2.',
     reviewOutcome: 'COMPLETADO AL 100 % · LISTO SPRINT 2',
+  },
+  {
+    id: 'chg_17',
+    date: '2026-12-08',
+    version: '1.0 (S2)',
+    responsible: 'Principal Engine Programmer, CTO, Technical Director, Lead World Streaming Engineer, Performance Director & Executive Producer',
+    reason: 'Cierre e implementación de SPRINT 2 — WORLD STREAMING FOUNDATION (PE-S2-1.0): 50 capítulos con 15 apartados técnicos, WorldStreamingManager (#21 ISystem + ISaveable + IReplicable), 5 .asmdef, predicción vectorial, histéresis 40 m, Addressables, Spawners/Pooling, LOD/Occlusion/Frustum, presupuestos 10 KPIs PC/Tablet/Mobile, 5 Backlogs y 8 ADR-S2.',
+    affectedBibles: ['Sprint 2 — World Streaming Foundation (PE-S2-1.0)', 'Master Index 1.0 (Sin alterar Biblias 1–8 ni WMP 1.0)'],
+    impactAssessment: 'Mundo abierto continuo 400×400 m operativo y escalable >100 km² bajo presupuestos cerrados multiplataforma; proyecto preparado para Sprint 3.',
+    reviewOutcome: 'COMPLETADO AL 100 % · LISTO SPRINT 3',
+  },
+  {
+    id: 'chg_18',
+    date: '2026-12-08',
+    version: '1.0 (PE-QGF-1.0)',
+    responsible: 'CTO, Executive QA Director, Performance Director & Executive Producer',
+    reason: 'Promulgación de la Política de Certificación por 4 Puertas de Calidad (Gates A–D) vinculante para todos los sprints (PE-S0-1.0, PE-S1-1.0, PE-S2-1.0 y futuros) y tabla inmutable sprint_quality_gates en DataManager.',
+    affectedBibles: ['Master Index 1.0', 'Sprint 0 (PE-S0-1.0)', 'Sprint 1 (PE-S1-1.0)', 'Sprint 2 (PE-S2-1.0)'],
+    impactAssessment: 'Todo cierre de sprint exige simultáneamente Gate A (Funcional), Gate B (Rendimiento CPU/GPU/Mem/Red), Gate C (QA 0 Sev-0/Sev-1) y Gate D (Integración y compatibilidad con Biblias/WMP/MDP).',
+    reviewOutcome: 'VIGENTE · SPRINT 0/1/2 CERTIFICADOS 4/4 GATES',
+  },
+  {
+    id: 'chg_19',
+    date: '2026-12-08',
+    version: '1.0 (S3)',
+    responsible: 'Character Director, Lead Gameplay Programmer, Principal Architect, Animation/AI/Technical Directors, CTO, Network Architect & Executive Producer',
+    reason: 'Cierre e implementación de SPRINT 3 — CHARACTER FRAMEWORK (PE-S3-1.0): 50 capítulos (16 campos), CharacterFrameworkManager (#22 ISystem + ISaveable + IReplicable), 15 componentes modulares para 10 categorías, 5 .asmdef, Animator/IK/Root Motion, 7 Backlogs, 8 ADR-S3, Gates A–E y Regla Permanente de Reutilización.',
+    affectedBibles: ['Sprint 3 — Character Framework (PE-S3-1.0)', 'Master Index 1.0 (Regla #7 Reutilización)', 'Política de Calidad Gates A–E (Sin alterar Biblias 1–8 ni WMP 1.0)'],
+    impactAssessment: 'Todos los personajes del universo comparten composición modular reutilizable sin silos ni ciclos; proyecto certificado 5/5 Gates A–E y listo para Sprint 4.',
+    reviewOutcome: 'COMPLETADO AL 100 % · 5/5 GATES A–E PASS · LISTO SPRINT 4',
+  },
+  {
+    id: 'chg_20',
+    date: '2026-12-08',
+    version: '1.0 (S4)',
+    responsible: 'Survival Director, Lead Gameplay Designer, Technical Director, CTO, Principal Architect, Medical Systems Designer, UX Director, Network Architect & Executive Producer',
+    reason: 'Cierre e implementación de SPRINT 4 — SURVIVAL FRAMEWORK (PE-S4-1.0): 50 capítulos (16 campos), SurvivalManager (#23 ISystem + ISaveable + IReplicable), SurvivalComponent reutilizable sobre Character Framework, curvas progresivas no punitivas, digestión, trauma/sangrado/dolor, patologías, termorregulación, refugios, peso/carga, balance por datos, 6 Backlogs, 8 ADR-S4 y Gates A–E.',
+    affectedBibles: ['Sprint 4 — Survival Framework (PE-S4-1.0)', 'Master Index 1.0', 'Política de Calidad Gates A–E (Sin alterar Biblias 1–8 ni WMP 1.0)'],
+    impactAssessment: 'Framework universal de supervivencia operando en Jugador/NPC/Fauna sin dependencias circulares y balanceable sin recompilar; proyecto certificado 5/5 Gates A–E y listo para Sprint 5.',
+    reviewOutcome: 'COMPLETADO AL 100 % · 5/5 GATES A–E PASS · LISTO SPRINT 5',
   },
 ];

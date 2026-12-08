@@ -27,8 +27,8 @@ export const SYSTEM_ARCHITECTURE_DOCS: readonly SystemDocEntry[] = [
     phase: SystemInitPhase.FOUNDATION,
     interfaces: ['ISystem'],
     summary: {
-      es: 'Bus de eventos tipado con suscripción por prioridad (`emit`) y cola diferida de fin de fotograma (`queue` + `flushQueue`) para desacoplar los 19 sistemas.',
-      en: 'Typed event bus with priority subscription (`emit`) and deferred end-of-frame queuing (`queue` + `flushQueue`) decoupling all 19 systems.',
+      es: 'Bus de eventos tipado con suscripción por prioridad (`emit`) y cola diferida de fin de fotograma (`queue` + `flushQueue`) para desacoplar los 23 sistemas.',
+      en: 'Typed event bus with priority subscription (`emit`) and deferred end-of-frame queuing (`queue` + `flushQueue`) decoupling all 23 systems.',
     },
     futureExpansion: {
       es: 'Replicar selectivamente eventos críticos por WebSocket/WebRTC hacia clientes conectados.',
@@ -40,8 +40,8 @@ export const SYSTEM_ARCHITECTURE_DOCS: readonly SystemDocEntry[] = [
     phase: SystemInitPhase.FOUNDATION,
     interfaces: ['ISystem'],
     summary: {
-      es: 'Registro inmutable de catálogos v1.1 (38 tablas: juego, Live Ops, Biblias, MI, MDP, AI, S0, WMPR, WMP 1.0 y Sprint 1).',
-      en: 'Immutable registry for v1.1 static catalogs (38 tables: game, Live Ops, Bibles, MI, MDP, AI, S0, WMPR, WMP 1.0, and Sprint 1).',
+      es: 'Registro inmutable de catálogos v2.2 (51 tablas: juego, Live Ops, Biblias, MI, MDP, AI, S0, WMPR, WMP 1.0, S1, S2, Gates, S3 Characters y S4 Survival).',
+      en: 'Immutable registry for v2.2 static catalogs (51 tables: game, Live Ops, Bibles, MI, MDP, AI, S0, WMPR, WMP 1.0, S1, S2, Gates, S3 Characters, and S4 Survival).',
     },
     futureExpansion: {
       es: 'Soportar carga dinámica de paquetes de contenido o mods JSON validados por esquema.',
@@ -150,6 +150,19 @@ export const SYSTEM_ARCHITECTURE_DOCS: readonly SystemDocEntry[] = [
     futureExpansion: {
       es: 'Dividir en chunks dinámicos bajo demanda para mapas aún mayores.',
       en: 'Partition into on-demand streaming chunks for larger worlds.',
+    },
+  },
+  {
+    id: 'WorldStreamingManager',
+    phase: SystemInitPhase.SIMULATION,
+    interfaces: ['ISystem', 'ISaveable', 'IReplicable'],
+    summary: {
+      es: 'Orquestador de streaming abierto 400×400 m (PE-S2-1.0): anillo 3×3, predicción vectorial de movimiento, histéresis 40 m, presupuestos RAM/VRAM PC/Tablet/Mobile, atmósfera regional y frustum culling.',
+      en: '400x400m open-world streaming orchestrator (PE-S2-1.0): 3x3 ring, velocity-vector lookahead, 40m hysteresis, PC/Tablet/Mobile RAM/VRAM budgets, regional atmosphere, and frustum culling.',
+    },
+    futureExpansion: {
+      es: 'Escalar la malla determinista más allá de 100 km² integrando escenas aditivas de expansiones Live Ops.',
+      en: 'Scale deterministic grid beyond 100 km2 integrating additive Live Ops expansion sectors.',
     },
   },
   {
@@ -267,6 +280,32 @@ export const SYSTEM_ARCHITECTURE_DOCS: readonly SystemDocEntry[] = [
     futureExpansion: {
       es: 'Conectar con backend de temporadas, mercado global entre jugadores y telemetría de pruebas PTR.',
       en: 'Connect to live seasonal backend, cross-player Global Market, and PTR test telemetry.',
+    },
+  },
+  {
+    id: 'CharacterFrameworkManager',
+    phase: SystemInitPhase.DOMAIN,
+    interfaces: ['ISystem', 'ISaveable', 'IReplicable'],
+    summary: {
+      es: 'Orquestador Universal de Personajes (#22 ISystem · PE-S3-1.0) por composición de 15 componentes modulares compartidos por Jugador, NPCs civiles, Comerciantes, Policías, Militares, 7 Facciones, Infectados, Fauna, Personajes Especiales y Entidades Futuras.',
+      en: 'Universal Character Framework Orchestrator (#22 ISystem · PE-S3-1.0) composing 15 modular components shared across Player, Civilian NPCs, Merchants, Police, Military, 7 Factions, Infected, Wildlife, Special VIPs, and Future Entities.',
+    },
+    futureExpansion: {
+      es: 'Escalar nuevas entidades Y1–Y5 (drones anfibios, escuadrones especiales, jefes regionales) componiendo perfiles sin tocar la raíz EntityBase -> CharacterBase.',
+      en: 'Scale Y1–Y5 entities (amphibious drones, special squads, regional bosses) by composing profiles without altering EntityBase -> CharacterBase.',
+    },
+  },
+  {
+    id: 'SurvivalManager',
+    phase: SystemInitPhase.DOMAIN,
+    interfaces: ['ISystem', 'ISaveable', 'IReplicable'],
+    summary: {
+      es: 'Orquestador Universal de Supervivencia (#23 ISystem · PE-S4-1.0 · Intermedio con Profundidad): evalúa SurvivalComponent reutilizable para Jugador, NPCs y Fauna con metabolismo, digestión simplificada, trauma/lesiones/sangrado/dolor, patologías, termorregulación climática, refugios, peso/carga progresivo y balance 100 % por datos.',
+      en: 'Universal Survival Framework Orchestrator (#23 ISystem · PE-S4-1.0 · Survival with Purpose): evaluates shared SurvivalComponent across Player, NPCs, and Wildlife including metabolism, simplified digestion, trauma/bleeding/pain, pathologies, climate thermoregulation, shelters, progressive carry penalties, and data-driven balance.',
+    },
+    futureExpansion: {
+      es: 'Añadir nuevas recetas térmicas, eventos climáticos extremos Live Ops y fármacos de expansión mediante SurvivalBalanceConfigSO sin recompilar código.',
+      en: 'Add new thermal recipes, Live Ops extreme weather events, and expansion medications via SurvivalBalanceConfigSO without code recompilation.',
     },
   },
 ];
@@ -506,5 +545,41 @@ export const VERSION_HISTORY_ROADMAP: readonly VersionReleaseNote[] = [
       en: 'Official implementation and spec for PE-S1-1.0 (50 sections, 5 leaf .asmdefs, UML + 4 Mermaid diagrams, 6 backlogs, DoR/DoD, 8 ADR-S1): full locomotion (Sprint/Crouch/Jump/Vault), 9-state FSM, free aim & dynamic reticle, IInteractable loot/NPC/vehicle interaction, 24-slot/45kg inventory, 0–5 hotbar, HUD, Pause, Settings, Save/Load v2, and unified PC/Tablet/Mobile input.',
     },
     systemsAddedOrUpdated: ['PlayerManager', 'InputManager', 'GameManager', 'GameWorldCanvas', 'InGameShell', 'SprintOneView'],
+  },
+  {
+    version: 'S2 1.0',
+    codename: {
+      es: 'Sprint 2 — World Streaming Foundation (Mundo Abierto 400×400 m)',
+      en: 'Sprint 2 — World Streaming Foundation (400x400m Open World)',
+    },
+    summary: {
+      es: 'Infraestructura tecnológica completa PE-S2-1.0 (50 capítulos, 5 .asmdef, UML + 3 Mermaid, presupuestos 10 KPIs PC/Tablet/Mobile, 5 Backlogs, DoR/DoD, 8 ADR-S2): WorldStreamingManager (#21 ISystem + ISaveable + IReplicable), anillo 3×3, predicción vectorial, histéresis 40 m, Addressables, Spawners/Pooling, LOD/Occlusion/Frustum, atmósfera regional y Monitor 8×8.',
+      en: 'Complete PE-S2-1.0 open-world streaming foundation (50 chapters, 5 .asmdefs, UML + 3 Mermaid, 10-KPI PC/Tablet/Mobile budgets, 5 Backlogs, DoR/DoD, 8 ADR-S2): WorldStreamingManager (#21 ISystem + ISaveable + IReplicable), 3x3 ring, velocity lookahead, 40m hysteresis, Addressables, Spawners/Pooling, LOD/Occlusion/Frustum, regional atmosphere, and 8x8 Live Monitor.',
+    },
+    systemsAddedOrUpdated: ['WorldStreamingManager', 'EngineBootstrap', 'GameWorldCanvas', 'InGameShell', 'DataManager', 'SprintTwoView'],
+  },
+  {
+    version: 'S3 1.0',
+    codename: {
+      es: 'Sprint 3 — Character Framework (Composición 15 Componentes + Gates A–E)',
+      en: 'Sprint 3 — Character Framework (15-Component Composition + Gates A–E)',
+    },
+    summary: {
+      es: 'Framework Universal de Personajes PE-S3-1.0 (50 capítulos con 16 campos, 5 .asmdef, UML/Mermaid, C#, 7 Backlogs, DoR/DoD, 8 ADR-S3): CharacterFrameworkManager (#22 ISystem + ISaveable + IReplicable), 15 componentes reutilizables para 10 categorías de entidad, Animator Override/BlendTree/4 Layers/IK/Root Motion, Regla Permanente de Reutilización y 5 Puertas de Calidad A–E.',
+      en: 'Universal PE-S3-1.0 Character Framework (50 chapters x 16 fields, 5 .asmdefs, UML/Mermaid, C#, 7 Backlogs, DoR/DoD, 8 ADR-S3): CharacterFrameworkManager (#22 ISystem + ISaveable + IReplicable), 15 reusable components across 10 entity categories, Animator Override/BlendTree/4 Layers/IK/Root Motion, Permanent Reusability Rule, and 5 Quality Gates A–E.',
+    },
+    systemsAddedOrUpdated: ['CharacterFrameworkManager', 'CharacterRegistry', 'EngineBootstrap', 'DataManager', 'SprintQualityGates', 'SprintThreeView'],
+  },
+  {
+    version: 'S4 1.0',
+    codename: {
+      es: 'Sprint 4 — Survival Framework (Intermedio con Profundidad + Gates A–E)',
+      en: 'Sprint 4 — Survival Framework (Survival with Purpose + Gates A–E)',
+    },
+    summary: {
+      es: 'Framework Universal de Supervivencia PE-S4-1.0 (50 capítulos con 16 campos, 5 .asmdef, Mermaid/C#, 6 Backlogs, DoR/DoD, 8 ADR-S4): SurvivalManager (#23 ISystem + ISaveable + IReplicable), SurvivalComponent reutilizable en Jugador/NPC/Fauna, curvas progresivas no punitivas, digestión, trauma/sangrado/dolor, termorregulación, refugios, Live Balance Studio y 5 Puertas A–E.',
+      en: 'Universal PE-S4-1.0 Survival Framework (50 chapters x 16 fields, 5 .asmdefs, Mermaid/C#, 6 Backlogs, DoR/DoD, 8 ADR-S4): SurvivalManager (#23 ISystem + ISaveable + IReplicable), reusable SurvivalComponent across Player/NPC/Wildlife, non-punitive progressive curves, digestion, trauma/bleeding/pain, thermoregulation, shelters, Live Balance Studio, and 5 Quality Gates A–E.',
+    },
+    systemsAddedOrUpdated: ['SurvivalManager', 'SurvivalComponents', 'SurvivalBalanceConfig', 'EngineBootstrap', 'DataManager', 'SprintQualityGates', 'SprintFourView'],
   },
 ];

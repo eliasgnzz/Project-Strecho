@@ -20,6 +20,10 @@ import { AuditIntegralView } from './AuditIntegralView';
 import { SprintZeroView } from './SprintZeroView';
 import { WorldMasterPlanReviewView } from './WorldMasterPlanReviewView';
 import { SprintOneView } from './SprintOneView';
+import { SprintTwoView } from './SprintTwoView';
+import { SprintThreeView } from './SprintThreeView';
+import { SprintFourView } from './SprintFourView';
+import { SprintQualityGatesPanel } from './SprintQualityGatesPanel';
 
 interface ArchitectureDocsViewProps {
   snapshot: EngineSnapshot;
@@ -40,7 +44,7 @@ export const ArchitectureDocsView: React.FC<ArchitectureDocsViewProps> = ({
   const { engine, settings } = snapshot;
   const lang = settings.language;
   const isEs = lang === 'es';
-  const [sectionTab, setSectionTab] = useState<'s1' | 'wmpr' | 's0' | 'ai' | 'mi' | 'mdp' | 'sm' | 'qa' | 'pr' | 'sim' | 'au' | 'nb' | 'ab' | 'tb' | 'gdb' | 'liveops' | 'systems' | 'versions' | 'data'>('s1');
+  const [sectionTab, setSectionTab] = useState<'gates' | 's4' | 's3' | 's2' | 's1' | 'wmpr' | 's0' | 'ai' | 'mi' | 'mdp' | 'sm' | 'qa' | 'pr' | 'sim' | 'au' | 'nb' | 'ab' | 'tb' | 'gdb' | 'liveops' | 'systems' | 'versions' | 'data'>('s4');
   const [phaseFilter, setPhaseFilter] = useState<SystemInitPhase | 'ALL'>('ALL');
   const [selectedTableId, setSelectedTableId] = useState<string>('items');
   const [auditEvents, setAuditEvents] = useState<readonly EventAuditRecord[]>(() =>
@@ -86,7 +90,7 @@ export const ArchitectureDocsView: React.FC<ArchitectureDocsViewProps> = ({
           </h1>
         </div>
         <span className="hidden sm:inline text-xs font-mono-tabular text-[#8B94A3]">
-          MI 1.0 · Orden 1–8 + S0 + WMP + S1 1.0 · 20 ISystem · {registeredTables.length} Tables
+          MI 1.0 · Orden 1–8 + S0..S4 · 23 ISystem · {registeredTables.length} Tables
         </span>
       </header>
 
@@ -94,6 +98,10 @@ export const ArchitectureDocsView: React.FC<ArchitectureDocsViewProps> = ({
         {/* Top Section Navigation Tabs */}
         <div className="flex flex-wrap items-center gap-1 p-1 rounded-md bg-[#11151B] border border-[#242B35] w-fit">
           {[
+            { id: 'gates' as const, label: isEs ? 'Gates A–E (Sprints 0–4)' : 'Gates A–E (Sprints 0–4)' },
+            { id: 's4' as const, label: isEs ? 'Sprint 4 Survival (50)' : 'Sprint 4 Survival (50)' },
+            { id: 's3' as const, label: isEs ? 'Sprint 3 Characters (50)' : 'Sprint 3 Characters (50)' },
+            { id: 's2' as const, label: isEs ? 'Sprint 2 Streaming (50)' : 'Sprint 2 Streaming (50)' },
             { id: 's1' as const, label: isEs ? 'Sprint 1 Gameplay (50)' : 'Sprint 1 Gameplay (50)' },
             { id: 'wmpr' as const, label: isEs ? 'World Master Plan 1.0 (50)' : 'World Master Plan 1.0 (50)' },
             { id: 's0' as const, label: isEs ? 'Sprint 0 Kernel (50)' : 'Sprint 0 Kernel (50)' },
@@ -110,8 +118,8 @@ export const ArchitectureDocsView: React.FC<ArchitectureDocsViewProps> = ({
             { id: 'tb' as const, label: isEs ? 'Technical Bible 1.0 (50)' : 'Technical Bible 1.0 (50)' },
             { id: 'gdb' as const, label: isEs ? 'Game Design Bible 1.0 (44)' : 'Game Design Bible 1.0 (44)' },
             { id: 'liveops' as const, label: isEs ? 'Plan Maestro v1.2.5 (12 Pilares)' : 'Live Ops Master Plan v1.2.5' },
-            { id: 'systems' as const, label: isEs ? 'Sistemas (20)' : 'Systems (20)' },
-            { id: 'versions' as const, label: isEs ? 'Versiones (v0.1 – S1 1.0)' : 'Versions (v0.1 – S1 1.0)' },
+            { id: 'systems' as const, label: isEs ? 'Sistemas (23)' : 'Systems (23)' },
+            { id: 'versions' as const, label: isEs ? 'Versiones (v0.1 – S4 1.0)' : 'Versions (v0.1 – S4 1.0)' },
             { id: 'data' as const, label: isEs ? 'Tablas de Datos (DataManager)' : 'Data Tables (DataManager)' },
           ].map((tab) => (
             <button
@@ -128,6 +136,14 @@ export const ArchitectureDocsView: React.FC<ArchitectureDocsViewProps> = ({
             </button>
           ))}
         </div>
+
+        {sectionTab === 'gates' && <SprintQualityGatesPanel snapshot={snapshot} mode="overview" />}
+
+        {sectionTab === 's4' && <SprintFourView snapshot={snapshot} />}
+
+        {sectionTab === 's3' && <SprintThreeView snapshot={snapshot} />}
+
+        {sectionTab === 's2' && <SprintTwoView snapshot={snapshot} />}
 
         {sectionTab === 's1' && <SprintOneView snapshot={snapshot} />}
 
@@ -174,8 +190,8 @@ export const ArchitectureDocsView: React.FC<ArchitectureDocsViewProps> = ({
                 </h2>
                 <p className="text-xs sm:text-sm text-[#9AA4B2] leading-relaxed">
                   {isEs
-                    ? 'Los 19 gestores se comunican mediante eventos tipados síncronos (emit) y colas diferidas de fin de fotograma (queue), eliminando dependencias directas circulares.'
-                    : 'All 19 managers communicate through typed synchronous events (emit) and deferred end-of-frame queues (queue), eliminating circular imports.'}
+                    ? 'Los 23 gestores se comunican mediante eventos tipados síncronos (emit) y colas diferidas de fin de fotograma (queue), eliminando dependencias directas circulares.'
+                    : 'All 23 managers communicate through typed synchronous events (emit) and deferred end-of-frame queues (queue), eliminating circular imports.'}
                 </p>
               </div>
               <div className="space-y-2">
@@ -203,7 +219,7 @@ export const ArchitectureDocsView: React.FC<ArchitectureDocsViewProps> = ({
             <section className="space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <h2 className="font-display text-2xl font-semibold text-[#F5F7FA]">
-                  {isEs ? 'Catálogo de Sistemas (20)' : 'System Catalog (20)'}
+                  {isEs ? 'Catálogo de Sistemas (23)' : 'System Catalog (23)'}
                 </h2>
                 <div className="flex flex-wrap items-center gap-1 p-1 rounded-md bg-[#11151B] border border-[#242B35]">
                   <button

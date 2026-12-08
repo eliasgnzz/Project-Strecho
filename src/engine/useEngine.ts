@@ -56,8 +56,16 @@ export function useEngine(): EngineSnapshot | null {
       engine.eventBus.subscribe('combat:weapon_fired', bump),
       engine.eventBus.subscribe('combat:entity_killed', bump),
       engine.eventBus.subscribe('world:poi_discovered', bump),
+      engine.eventBus.subscribe('streaming:quadrant_state_changed', bump),
+      engine.eventBus.subscribe('streaming:region_changed', bump),
+      engine.eventBus.subscribe('streaming:debug_toggled', bump),
       engine.eventBus.subscribe('liveops:world_event_changed', bump),
       engine.eventBus.subscribe('liveops:state_updated', bump),
+      engine.eventBus.subscribe('character:component_updated', bump),
+      engine.eventBus.subscribe('survival:state_updated', bump),
+      engine.eventBus.subscribe('survival:condition_changed', bump),
+      engine.eventBus.subscribe('survival:consumable_used', bump),
+      engine.eventBus.subscribe('survival:balance_updated', bump),
     ];
 
     return () => {

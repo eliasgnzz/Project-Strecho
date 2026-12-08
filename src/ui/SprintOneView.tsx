@@ -21,6 +21,7 @@ import {
 } from '../docs/sprintOne';
 import { computeKernelStreamPlan } from '../engine/kernel/SceneStreamContract';
 import { EngineSnapshot } from '../engine/useEngine';
+import { SprintQualityGatesPanel } from './SprintQualityGatesPanel';
 
 interface SprintOneViewProps {
   snapshot: EngineSnapshot;
@@ -99,7 +100,9 @@ export const SprintOneView: React.FC<SprintOneViewProps> = ({ snapshot }) => {
               <span aria-hidden="true">·</span>
               <span>v{S1_DOCUMENT_CONTROL.version}</span>
               <span aria-hidden="true">·</span>
-              <span className="text-emerald-400">{S1_CLOSURE_STATUS.officialState}</span>
+              <span className="text-emerald-400">
+                {S1_CLOSURE_STATUS.officialState} · GATES A–D PASS
+              </span>
               <span aria-hidden="true">·</span>
               <span>{S1_CLOSURE_STATUS.progressPercent}%</span>
             </div>
@@ -539,6 +542,8 @@ export const SprintOneView: React.FC<SprintOneViewProps> = ({ snapshot }) => {
               </div>
             </div>
           </section>
+
+          <SprintQualityGatesPanel snapshot={snapshot} mode="sprint" sprintId="SPRINT_1" />
         </section>
       )}
 
