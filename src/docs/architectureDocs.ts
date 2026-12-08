@@ -40,8 +40,8 @@ export const SYSTEM_ARCHITECTURE_DOCS: readonly SystemDocEntry[] = [
     phase: SystemInitPhase.FOUNDATION,
     interfaces: ['ISystem'],
     summary: {
-      es: 'Registro inmutable de catálogos v1.1 (`items`, `weapons`, `recipes`, `building_blueprints`, `factions`, `world_sectors`).',
-      en: 'Immutable registry for v1.1 static catalogs (`items`, `weapons`, `recipes`, `building_blueprints`, `factions`, `world_sectors`).',
+      es: 'Registro inmutable de catálogos v1.1 (38 tablas: juego, Live Ops, Biblias, MI, MDP, AI, S0, WMPR, WMP 1.0 y Sprint 1).',
+      en: 'Immutable registry for v1.1 static catalogs (38 tables: game, Live Ops, Bibles, MI, MDP, AI, S0, WMPR, WMP 1.0, and Sprint 1).',
     },
     futureExpansion: {
       es: 'Soportar carga dinámica de paquetes de contenido o mods JSON validados por esquema.',
@@ -458,5 +458,53 @@ export const VERSION_HISTORY_ROADMAP: readonly VersionReleaseNote[] = [
       en: 'Executive Master Development Plan (PE-MDP-1.0) turning approved Bibles 1–8 into commercial execution: 10 execution principles, 7 phases (Foundations → VS → Alpha → Beta/PTR → RC → Gold Master → Live 5Y+), backlog/epics, monorepo/Unity/Git/CI, scaling, KPIs, audits, 8 ADR-MDPs, RACI, Gantt, and glossary.',
     },
     systemsAddedOrUpdated: ['DataManager', 'MasterDevPlanView', 'MasterIndexView', 'All Production Pods'],
+  },
+  {
+    version: 'AI 1.0',
+    codename: {
+      es: 'Auditoría Integral 1.0 — Certificado para Producción con Observaciones',
+      en: 'Integral Audit 1.0 — Certified for Production with Observations',
+    },
+    summary: {
+      es: 'Informe Ejecutivo Independiente del Comité de Auditoría (PE-AI-1.0, No Biblia): evalúa las 12 piezas aprobadas (494 capítulos, 72 ADRs y workspace), registra 96.4 % de cumplimiento global, madurez Definido, riesgo Bajo, 0 Sev-0, 5 observaciones no bloqueantes, 8 ADR-AI, RACI, checklist y glosario.',
+      en: 'Independent Executive Audit Committee Report (PE-AI-1.0, Non-Bible): inspects all 12 approved documents (494 chapters, 72 ADRs, and workspace telemetry), scoring 96.4% compliance, Defined maturity, Low risk, 0 Sev-0 contradictions, 5 non-blocking observations, 8 ADR-AIs, RACI, checklist, and glossary.',
+    },
+    systemsAddedOrUpdated: ['DataManager', 'AuditIntegralView', 'MasterIndexView', 'ArchitectureDocsView'],
+  },
+  {
+    version: 'S0 1.0',
+    codename: {
+      es: 'Sprint 0 — Foundation / Kernel (Unity 6 LTS & Kernel TS)',
+      en: 'Sprint 0 — Foundation / Kernel (Unity 6 LTS & TS Kernel)',
+    },
+    summary: {
+      es: 'Plan técnico y ejecución fundacional del Sprint 0 (PE-S0-1.0, 50 apartados): arquitectura Unity 6 LTS en 8 .asmdef acíclicos, Git Flow + LFS, CI/CD multiplataforma, Bootstrap, DI AOT-safe, EventBus Zero-GC, AtomicSaveSystem, SceneLoader + Addressables + Streaming 400×400m, Perfiles PC/Tablet/Mobile 6 GB, DoR/DoD, Backlog y 8 ADR-S0.',
+      en: 'Sprint 0 Kernel technical specification & execution plan (PE-S0-1.0, 50 sections): Unity 6 LTS 8-assembly acyclic architecture, Git Flow + LFS, multiplatform CI/CD, Bootstrap, AOT-safe DI, Zero-GC EventBus, AtomicSaveSystem, Addressable SceneLoader + 400x400m Streaming, PC/Tablet/Mobile 6 GB Profiles, DoR/DoD, Backlog, and 8 ADR-S0 records.',
+    },
+    systemsAddedOrUpdated: ['DataManager', 'PlatformProfile', 'SceneStreamContract', 'SprintZeroView', 'MasterIndexView'],
+  },
+  {
+    version: 'WMP 1.0',
+    codename: {
+      es: 'World Master Plan Review 1.0 & World Master Plan 1.0 (Mapa Oficial)',
+      en: 'World Master Plan Review 1.0 & World Master Plan 1.0 (Official Map)',
+    },
+    summary: {
+      es: 'Auditoría oficial del plano del mundo en 50 apartados y 19 análisis especializados (PE-WMPR-1.0), aprobada con 6 ajustes menores en capa táctica y promulgación del World Master Plan 1.0 (PE-WMP-1.0) certificado con rejilla 400×400 m para Vertical Slice → Gold Master → Live Ops.',
+      en: 'Official 50-item, 19-axis open-world audit (PE-WMPR-1.0) approved with 6 non-destructive tactical layer adjustments, promulgating World Master Plan 1.0 (PE-WMP-1.0) certified with 400x400m streaming grid for Vertical Slice through Gold Master and Live Ops.',
+    },
+    systemsAddedOrUpdated: ['DataManager', 'WorldMasterPlanReviewView', 'MasterIndexView', 'SceneStreamContract'],
+  },
+  {
+    version: 'S1 1.0',
+    codename: {
+      es: 'Sprint 1 — Core Gameplay Framework (Primer Loop Jugable Oficial)',
+      en: 'Sprint 1 — Core Gameplay Framework (First Official Playable Loop)',
+    },
+    summary: {
+      es: 'Implementación y documentación técnica oficial de PE-S1-1.0 (50 apartados, 5 .asmdef leaf, UML + 4 diagramas Mermaid, 6 backlogs, DoR/DoD, 8 ADR-S1): locomoción completa (Sprint/Crouch/Jump/Vault), FSM 9 estados, apuntado y retícula dinámica, interacción IInteractable, loot, inventario 24 slots/45kg, hotbar 0–5, HUD, Pausa, Opciones, Save/Load v2 y entrada unificada PC/Tablet/Móvil.',
+      en: 'Official implementation and spec for PE-S1-1.0 (50 sections, 5 leaf .asmdefs, UML + 4 Mermaid diagrams, 6 backlogs, DoR/DoD, 8 ADR-S1): full locomotion (Sprint/Crouch/Jump/Vault), 9-state FSM, free aim & dynamic reticle, IInteractable loot/NPC/vehicle interaction, 24-slot/45kg inventory, 0–5 hotbar, HUD, Pause, Settings, Save/Load v2, and unified PC/Tablet/Mobile input.',
+    },
+    systemsAddedOrUpdated: ['PlayerManager', 'InputManager', 'GameManager', 'GameWorldCanvas', 'InGameShell', 'SprintOneView'],
   },
 ];

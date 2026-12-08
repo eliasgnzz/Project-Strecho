@@ -43,6 +43,8 @@ export function createDefaultSettings(): GameSettings {
         MOVE_LEFT: 'KeyA',
         MOVE_RIGHT: 'KeyD',
         SPRINT: 'ShiftLeft',
+        CROUCH: 'KeyC',
+        JUMP: 'Space',
       },
     },
     accessibility: {

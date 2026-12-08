@@ -113,6 +113,17 @@ export interface GameSettings {
   accessibility: AccessibilitySettings;
 }
 
+export type PlayerMovementState =
+  | 'IDLE'
+  | 'WALK'
+  | 'SPRINT'
+  | 'CROUCH_IDLE'
+  | 'CROUCH_WALK'
+  | 'AIRBORNE_JUMP'
+  | 'VAULT_CLIMB'
+  | 'IN_VEHICLE'
+  | 'DEAD';
+
 export type InputAction =
   | 'PAUSE_MENU'
   | 'TOGGLE_INVENTORY'
@@ -128,7 +139,9 @@ export type InputAction =
   | 'MOVE_BACKWARD'
   | 'MOVE_LEFT'
   | 'MOVE_RIGHT'
-  | 'SPRINT';
+  | 'SPRINT'
+  | 'CROUCH'
+  | 'JUMP';
 
 export type InputContext = 'MENU' | 'GAMEPLAY' | 'UI_PANEL' | 'REBINDING';
 
@@ -315,6 +328,14 @@ export interface EngineEventMap {
     stamina: number;
     hunger: number;
     thirst: number;
+  };
+  'player:state_changed': {
+    previous: PlayerMovementState;
+    current: PlayerMovementState;
+  };
+  'player:hotbar_changed': {
+    slot: number | null;
+    weaponId: string | null;
   };
   'player:died': {
     cause: string;

@@ -4,11 +4,14 @@ import {
   ISaveable,
   ISystem,
   NetworkAuthorityMode,
+  PlayerMovementState,
   SystemInitPhase,
   TickContext,
 } from '../types';
 import { DataManager } from './DataManager';
 import { InventoryManager } from './InventoryManager';
+
+export const HOTBAR_WEAPON_ORDER = ['knife', 'pistol', 'shotgun', 'rifle', 'sniper'] as const;
 
 export interface PlayerSessionState {
   playerId: string;
@@ -26,11 +29,17 @@ export interface PlayerSessionState {
   xp: number;
   level: number;
   equippedWeaponId: string;
+  activeHotbarSlot: number | null;
   magazines: Record<string, number>;
   flashlightOn: boolean;
   activeVehicleId: string | null;
   kills: number;
   distanceMeters: number;
+  movementState: PlayerMovementState;
+  isCrouching: boolean;
+  verticalHeight: number;
+  verticalVelocity: number;
+  currentSectorKey: string;
 }
 
 /**
@@ -58,6 +67,7 @@ export class PlayerManager
   private state: PlayerSessionState = this.createStarterState();
   private vitalsEmitAccumulator = 0;
   private reloadTimerMs = 0;
+  private vaultTimerMs = 0;
 
   constructor(
     private readonly eventBus: EventManager,
@@ -71,10 +81,29 @@ export class PlayerManager
 
   public shutdown(): void {
     this.state = this.createStarterState();
+    this.vaultTimerMs = 0;
   }
 
   public update(context: TickContext): void {
-    if (context.isPaused || this.state.health <= 0) return;
+    if (context.isPaused) return;
+    if (this.state.health <= 0) {
+      this.setMovementState('DEAD');
+      return;
+    }
+
+    // Jump / vault vertical kinematics
+    if (this.vaultTimerMs > 0) {
+      this.vaultTimerMs = Math.max(0, this.vaultTimerMs - context.deltaTime * 1000);
+    }
+
+    if (this.state.verticalHeight > 0 || this.state.verticalVelocity > 0) {
+      this.state.verticalVelocity -= 15.5 * context.deltaTime;
+      this.state.verticalHeight += this.state.verticalVelocity * context.deltaTime;
+      if (this.state.verticalHeight <= 0) {
+        this.state.verticalHeight = 0;
+        this.state.verticalVelocity = 0;
+      }
+    }
 
     // Reload timer progression
     if (this.reloadTimerMs > 0) {
@@ -97,11 +126,14 @@ export class PlayerManager
       this.applyDamage(context.deltaTime * 1.2, 'Infección severa');
     }
 
-    // Natural stamina recovery when not sprinting
-    this.state.stamina = Math.min(
-      this.state.maxStamina,
-      this.state.stamina + context.deltaTime * 16
-    );
+    // Natural stamina recovery when grounded
+    if (this.state.verticalHeight === 0 && this.vaultTimerMs === 0) {
+      const recoveryRate = this.state.isCrouching ? 13 : 16;
+      this.state.stamina = Math.min(
+        this.state.maxStamina,
+        this.state.stamina + context.deltaTime * recoveryRate
+      );
+    }
 
     this.vitalsEmitAccumulator += context.deltaTime;
     if (this.vitalsEmitAccumulator >= 0.4) {
@@ -140,6 +172,60 @@ export class PlayerManager
     this.state.aimAngle = angle;
   }
 
+  public setMovementState(next: PlayerMovementState): void {
+    if (this.state.movementState === next) return;
+    const previous = this.state.movementState;
+    this.state.movementState = next;
+    this.eventBus.emit('player:state_changed', { previous, current: next });
+  }
+
+  public setCrouching(crouch: boolean): boolean {
+    if (this.state.activeVehicleId || this.state.health <= 0) return false;
+    this.state.isCrouching = crouch;
+    return this.state.isCrouching;
+  }
+
+  public toggleCrouch(): boolean {
+    return this.setCrouching(!this.state.isCrouching);
+  }
+
+  public isAirborne(): boolean {
+    return this.state.verticalHeight > 0.01 || this.state.verticalVelocity > 0;
+  }
+
+  public isVaulting(): boolean {
+    return this.vaultTimerMs > 0;
+  }
+
+  public triggerJump(): boolean {
+    if (this.state.health <= 0 || this.state.activeVehicleId) return false;
+    if (this.isAirborne() || this.vaultTimerMs > 0) return false;
+    if (!this.consumeStamina(12)) return false;
+
+    this.state.isCrouching = false;
+    this.state.verticalVelocity = 5.4;
+    this.state.verticalHeight = 0.05;
+    this.setMovementState('AIRBORNE_JUMP');
+    return true;
+  }
+
+  public triggerVault(): boolean {
+    if (this.state.health <= 0 || this.state.activeVehicleId) return false;
+    if (this.vaultTimerMs > 0) return false;
+    if (!this.consumeStamina(16)) return false;
+
+    this.state.isCrouching = false;
+    this.vaultTimerMs = 420;
+    this.state.verticalVelocity = 4.1;
+    this.state.verticalHeight = 0.12;
+    this.setMovementState('VAULT_CLIMB');
+    return true;
+  }
+
+  public setCurrentSectorKey(sectorKey: string): void {
+    this.state.currentSectorKey = sectorKey;
+  }
+
   public consumeStamina(amount: number): boolean {
     if (this.state.stamina < amount) return false;
     this.state.stamina = Math.max(0, this.state.stamina - amount);
@@ -157,6 +243,7 @@ export class PlayerManager
       this.state.infectionExposure = Math.min(100, this.state.infectionExposure + infectionAdd);
     }
     if (this.state.health <= 0) {
+      this.setMovementState('DEAD');
       this.eventBus.emit('player:died', { cause, daysSurvived: 1 });
     }
   }
@@ -196,8 +283,40 @@ export class PlayerManager
     if (!weapon) return false;
     if (this.inventoryManager.getItemCount(weapon.itemId) <= 0) return false;
     this.state.equippedWeaponId = weaponId;
+    const slotIndex = HOTBAR_WEAPON_ORDER.indexOf(
+      weaponId as (typeof HOTBAR_WEAPON_ORDER)[number]
+    );
+    this.state.activeHotbarSlot = slotIndex >= 0 ? slotIndex + 1 : null;
     this.reloadTimerMs = 0;
+    this.eventBus.emit('player:hotbar_changed', {
+      slot: this.state.activeHotbarSlot,
+      weaponId,
+    });
     return true;
+  }
+
+  public unequipWeapon(): void {
+    this.state.equippedWeaponId = '';
+    this.state.activeHotbarSlot = null;
+    this.reloadTimerMs = 0;
+    this.eventBus.emit('player:hotbar_changed', {
+      slot: null,
+      weaponId: null,
+    });
+  }
+
+  public selectHotbarSlot(slot: number): boolean {
+    if (slot === 0) {
+      this.unequipWeapon();
+      return true;
+    }
+    const weaponId = HOTBAR_WEAPON_ORDER[slot - 1];
+    if (!weaponId) return false;
+    if (this.state.equippedWeaponId === weaponId) {
+      this.unequipWeapon();
+      return true;
+    }
+    return this.equipWeapon(weaponId);
   }
 
   public isReloading(): boolean {
@@ -306,9 +425,13 @@ export class PlayerManager
       xp: num(raw.xp, starter.xp),
       level: Math.max(1, Math.floor(num(raw.level, starter.level))),
       equippedWeaponId:
-        typeof raw.equippedWeaponId === 'string' && raw.equippedWeaponId
+        typeof raw.equippedWeaponId === 'string'
           ? raw.equippedWeaponId
           : starter.equippedWeaponId,
+      activeHotbarSlot:
+        typeof raw.activeHotbarSlot === 'number' || raw.activeHotbarSlot === null
+          ? raw.activeHotbarSlot
+          : starter.activeHotbarSlot,
       magazines: {
         ...starter.magazines,
         ...(raw.magazines && typeof raw.magazines === 'object' ? raw.magazines : {}),
@@ -319,13 +442,25 @@ export class PlayerManager
         typeof raw.activeVehicleId === 'string' ? raw.activeVehicleId : null,
       kills: Math.max(0, Math.floor(num(raw.kills, starter.kills))),
       distanceMeters: Math.max(0, num(raw.distanceMeters, starter.distanceMeters)),
+      movementState:
+        typeof raw.movementState === 'string' ? raw.movementState : starter.movementState,
+      isCrouching:
+        typeof raw.isCrouching === 'boolean' ? raw.isCrouching : starter.isCrouching,
+      verticalHeight: Math.max(0, num(raw.verticalHeight, 0)),
+      verticalVelocity: num(raw.verticalVelocity, 0),
+      currentSectorKey:
+        typeof raw.currentSectorKey === 'string' && raw.currentSectorKey
+          ? raw.currentSectorKey
+          : starter.currentSectorKey,
     };
     this.reloadTimerMs = 0;
+    this.vaultTimerMs = 0;
   }
 
   public resetToNewSession(): void {
     this.state = this.createStarterState();
     this.reloadTimerMs = 0;
+    this.vaultTimerMs = 0;
   }
 
   public captureReplicationSnapshot(): PlayerSessionState {
@@ -353,6 +488,7 @@ export class PlayerManager
       xp: 0,
       level: 1,
       equippedWeaponId: 'pistol',
+      activeHotbarSlot: 2,
       magazines: {
         pistol: 15,
         shotgun: 0,
@@ -363,6 +499,11 @@ export class PlayerManager
       activeVehicleId: null,
       kills: 0,
       distanceMeters: 0,
+      movementState: 'IDLE',
+      isCrouching: false,
+      verticalHeight: 0,
+      verticalVelocity: 0,
+      currentSectorKey: 'S_1_5',
     };
   }
 }

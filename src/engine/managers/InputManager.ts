@@ -23,6 +23,7 @@ export class InputManager implements ISystem {
   private activeContext: InputContext = 'MENU';
   private bindings: Record<InputAction, string>;
   private heldCodes = new Set<string>();
+  private virtualHeldActions = new Set<InputAction>();
   private pendingRebind: {
     action: InputAction;
     previousContext: InputContext;
@@ -49,7 +50,10 @@ export class InputManager implements ISystem {
     if (typeof window !== 'undefined') {
       this.boundKeyDown = (e: KeyboardEvent) => this.handleKeyDown(e);
       this.boundKeyUp = (e: KeyboardEvent) => this.heldCodes.delete(e.code);
-      this.boundBlur = () => this.heldCodes.clear();
+      this.boundBlur = () => {
+        this.heldCodes.clear();
+        this.virtualHeldActions.clear();
+      };
       window.addEventListener('keydown', this.boundKeyDown);
       window.addEventListener('keyup', this.boundKeyUp);
       window.addEventListener('blur', this.boundBlur);
@@ -60,6 +64,7 @@ export class InputManager implements ISystem {
     this.settingsSub?.dispose();
     this.settingsSub = null;
     this.heldCodes.clear();
+    this.virtualHeldActions.clear();
     if (typeof window !== 'undefined') {
       if (this.boundKeyDown) window.removeEventListener('keydown', this.boundKeyDown);
       if (this.boundKeyUp) window.removeEventListener('keyup', this.boundKeyUp);
@@ -76,11 +81,29 @@ export class InputManager implements ISystem {
     const previous = this.activeContext;
     this.activeContext = next;
     this.heldCodes.clear();
+    this.virtualHeldActions.clear();
     this.eventBus.emit('input:context_changed', { previous, current: next });
+  }
+
+  public setVirtualActionHeld(action: InputAction, held: boolean): void {
+    if (held) {
+      this.virtualHeldActions.add(action);
+    } else {
+      this.virtualHeldActions.delete(action);
+    }
+  }
+
+  public triggerVirtualAction(action: InputAction, virtualKey = 'TOUCH_UI'): void {
+    this.eventBus.emit('input:action_triggered', {
+      action,
+      context: this.activeContext,
+      key: virtualKey,
+    });
   }
 
   public isActionHeld(action: InputAction): boolean {
     if (this.activeContext !== 'GAMEPLAY') return false;
+    if (this.virtualHeldActions.has(action)) return true;
     const code = this.bindings[action];
     return code ? this.heldCodes.has(code) : false;
   }

@@ -1,4 +1,5 @@
 import { EventManager } from '../EventBus';
+import { worldMetersToQuadrant } from '../kernel/SceneStreamContract';
 import { ServiceRegistry, SYSTEM_TOKENS } from '../ServiceRegistry';
 import {
   Disposable,
@@ -402,6 +403,23 @@ export class GameManager implements ISystem {
             playerManager.toggleFlashlight();
             audioManager.playUICue('hover');
             break;
+          case 'CROUCH':
+            if (uiManager.getActivePanel() === null) {
+              playerManager.toggleCrouch();
+              audioManager.playUICue('hover');
+            }
+            break;
+          case 'JUMP':
+            if (uiManager.getActivePanel() === null) {
+              if (this.hasVaultableObstacleAhead()) {
+                if (playerManager.triggerVault()) {
+                  audioManager.playUICue('confirm');
+                }
+              } else if (playerManager.triggerJump()) {
+                audioManager.playUICue('hover');
+              }
+            }
+            break;
           case 'QUICK_SAVE':
             this.saveCurrentSession();
             break;
@@ -410,6 +428,26 @@ export class GameManager implements ISystem {
         }
       })
     );
+  }
+
+  private hasVaultableObstacleAhead(): boolean {
+    const player = this.registry.resolve<PlayerManager>(SYSTEM_TOKENS.PLAYER).getState();
+    const worldManager = this.registry.resolve<WorldManager>(SYSTEM_TOKENS.WORLD);
+    const probeX = player.x + Math.cos(player.aimAngle) * 26;
+    const probeY = player.y + Math.sin(player.aimAngle) * 26;
+
+    for (const obs of worldManager.getObstacles()) {
+      if (obs.kind !== 'wall' && obs.kind !== 'rock') continue;
+      if (
+        probeX + 12 > obs.x &&
+        probeX - 12 < obs.x + obs.w &&
+        probeY + 12 > obs.y &&
+        probeY - 12 < obs.y + obs.h
+      ) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private stepPlayerAndVehicleLocomotion(dt: number): void {
@@ -423,7 +461,10 @@ export class GameManager implements ISystem {
     const settingsManager = this.registry.resolve<SettingsManager>(SYSTEM_TOKENS.SETTINGS);
     const player = playerManager.getState();
 
-    if (player.health <= 0) return;
+    if (player.health <= 0) {
+      playerManager.setMovementState('DEAD');
+      return;
+    }
 
     const up = input.isActionHeld('MOVE_FORWARD') ? 1 : 0;
     const down = input.isActionHeld('MOVE_BACKWARD') ? 1 : 0;
@@ -431,18 +472,37 @@ export class GameManager implements ISystem {
     const right = input.isActionHeld('MOVE_RIGHT') ? 1 : 0;
 
     if (player.activeVehicleId) {
+      playerManager.setMovementState('IN_VEHICLE');
       vehicleManager.driveActiveVehicle(up - down, right - left, dt);
     } else {
       let vx = right - left;
       let vy = down - up;
+      const isMoving = vx !== 0 || vy !== 0;
+
+      // Forward boost while vaulting over a low wall or rock
+      if (playerManager.isVaulting() && !isMoving) {
+        vx = Math.cos(player.aimAngle);
+        vy = Math.sin(player.aimAngle);
+      }
+
       if (vx !== 0 || vy !== 0) {
         const len = Math.hypot(vx, vy);
         vx /= len;
         vy /= len;
 
-        const wantsSprint = input.isActionHeld('SPRINT');
+        const wantsSprint = input.isActionHeld('SPRINT') && !playerManager.isVaulting();
         const sprinting = wantsSprint && playerManager.consumeStamina(dt * 26);
-        const speed = sprinting ? 235 : 155;
+        if (sprinting && player.isCrouching) {
+          playerManager.setCrouching(false);
+        }
+
+        const speed = playerManager.isVaulting()
+          ? 205
+          : sprinting
+            ? 235
+            : player.isCrouching
+              ? 92
+              : 155;
 
         const nextX = Math.max(
           455,
@@ -455,17 +515,47 @@ export class GameManager implements ISystem {
 
         let finalX = player.x;
         let finalY = player.y;
+        const canClearLowObstacle = playerManager.isVaulting() || player.verticalHeight >= 0.45;
 
-        if (!this.isPlayerBlocked(nextX, player.y, worldManager, buildingManager)) {
+        if (!this.isPlayerBlocked(nextX, player.y, worldManager, buildingManager, canClearLowObstacle)) {
           finalX = nextX;
         }
-        if (!this.isPlayerBlocked(finalX, nextY, worldManager, buildingManager)) {
+        if (!this.isPlayerBlocked(finalX, nextY, worldManager, buildingManager, canClearLowObstacle)) {
           finalY = nextY;
         }
 
         const movedDist = Math.hypot(finalX - player.x, finalY - player.y);
         playerManager.setPosition(finalX, finalY, movedDist);
+
+        if (playerManager.isVaulting()) {
+          playerManager.setMovementState('VAULT_CLIMB');
+        } else if (playerManager.isAirborne()) {
+          playerManager.setMovementState('AIRBORNE_JUMP');
+        } else if (sprinting) {
+          playerManager.setMovementState('SPRINT');
+        } else if (player.isCrouching) {
+          playerManager.setMovementState('CROUCH_WALK');
+        } else {
+          playerManager.setMovementState('WALK');
+        }
+      } else if (playerManager.isVaulting()) {
+        playerManager.setMovementState('VAULT_CLIMB');
+      } else if (playerManager.isAirborne()) {
+        playerManager.setMovementState('AIRBORNE_JUMP');
+      } else if (player.isCrouching) {
+        playerManager.setMovementState('CROUCH_IDLE');
+      } else {
+        playerManager.setMovementState('IDLE');
       }
+    }
+
+    const sector = worldMetersToQuadrant(player.x, player.y);
+    if (sector.sectorKey !== player.currentSectorKey) {
+      playerManager.setCurrentSectorKey(sector.sectorKey);
+      this.eventBus.emit('world:sector_requested', {
+        sectorX: sector.gridX,
+        sectorZ: sector.gridZ,
+      });
     }
 
     const lang = settingsManager.getSettingsSnapshot().language;
@@ -476,13 +566,17 @@ export class GameManager implements ISystem {
     x: number,
     y: number,
     worldManager: WorldManager,
-    buildingManager: BuildingManager
+    buildingManager: BuildingManager,
+    canClearLowObstacle = false
   ): boolean {
     if (worldManager.isWaterAt(x, y)) return true;
     for (const s of buildingManager.getStructures()) {
       if (s.blocksMovement && Math.hypot(x - s.x, y - s.y) < s.radius + 13) return true;
     }
     for (const obs of worldManager.getObstacles()) {
+      if (canClearLowObstacle && (obs.kind === 'wall' || obs.kind === 'rock')) {
+        continue;
+      }
       if (x + 12 > obs.x && x - 12 < obs.x + obs.w && y + 12 > obs.y && y - 12 < obs.y + obs.h) {
         return true;
       }

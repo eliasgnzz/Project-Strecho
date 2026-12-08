@@ -18,6 +18,8 @@
 - **QA & Live Operations Bible 1.0 (`/QA_LIVEOPS_BIBLE.md`)**: Biblia Maestra de QA, Certificación y Operación en Vivo (`PE-QA-1.0`, 50 capítulos, Sev-0..3, PC/Tablet/Móvil, Canary Rings 0–3, Kill Switches, DRP, 6 SOPs, 8 ADR-QA y glosario).
 - **Studio Manual 1.0 (`/STUDIO_MANUAL.md`)**: Constitución del Estudio (`PE-SM-1.0`, 50 capítulos, 15 pilares, RACI organizativa, seguridad IP, política de IA, onboarding, PDCA, bienestar anti-burnout, evolución a 10 años, 8 ADR-SM y glosario) completando el 100 % de los Rangos 1–8 del `MASTER INDEX 1.0`.
 - **Master Development Plan 1.0 (`/MASTER_DEVELOPMENT_PLAN.md`)**: Plan Ejecutivo de Desarrollo (`PE-MDP-1.0`, No Biblia · Puente de Ejecución, 50 capítulos, 7 fases desde Cimientos/Vertical Slice hasta Gold Master y Live Ops 5 años+, RACI, Gantt, Git/CI, KPIs, 8 ADR-MDP y glosario).
+- **Auditoría Integral 1.0 (`/AUDITORIA_INTEGRAL.md`)**: Informe Ejecutivo Independiente de Certificación (`PE-AI-1.0`, No Biblia · 50 secciones, Cuadro de Mando de 12 documentos, RACI de auditoría, 5 observaciones factuales, 8 ADR-AI, Checklist 12/12, Glosario y Dictamen `CERTIFICADO PARA PRODUCCIÓN CON OBSERVACIONES`).
+- **Sprint 0 — Foundation / Kernel (`/SPRINT_0_FOUNDATION_KERNEL.md`)**: Primer sprint técnico de ejecución (`PE-S0-1.0`, 50 apartados, Unity 6 LTS en 8 `.asmdef`, Git Flow + LFS, CI/CD, DI/EventBus/AtomicSave/Addressables/Streaming 400×400m, Perfiles PC/Tablet/Mobile 6 GB, paridad Kernel TS, DoR/DoD, Backlog y 8 ADR-S0).
 
 ---
 
@@ -47,6 +49,6 @@
 
 ---
 
-## 4. Tablas Registradas en `DataManager` (30)
+## 4. Tablas Registradas en `DataManager` (32)
 
-`items` · `weapons` · `recipes` · `building_blueprints` · `factions` · `world_sectors` · `ai_archetypes` · `vehicles` · `story_lore` · `editions` · `store_categories` · `store_items` · `season_pass_tiers` · `world_events` · `premium_packs` · `expansions` · `annual_calendar` · `five_year_roadmap` · `monetization_rules` · `game_design_bible` · `technical_bible` · `art_bible` · `narrative_bible` · `master_index` · `audio_bible` · `sonic_identity` · `production_bible` · `qa_liveops_bible` · `studio_manual` · `master_dev_plan`
+`items` · `weapons` · `recipes` · `building_blueprints` · `factions` · `world_sectors` · `ai_archetypes` · `vehicles` · `story_lore` · `editions` · `store_categories` · `store_items` · `season_pass_tiers` · `world_events` · `premium_packs` · `expansions` · `annual_calendar` · `five_year_roadmap` · `monetization_rules` · `game_design_bible` · `technical_bible` · `art_bible` · `narrative_bible` · `master_index` · `audio_bible` · `sonic_identity` · `production_bible` · `qa_liveops_bible` · `studio_manual` · `master_dev_plan` · `audit_integral` · `sprint_zero_kernel`

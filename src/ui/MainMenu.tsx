@@ -156,7 +156,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
         <div className="flex items-center gap-3">
           <span>Project Estrecho</span>
           <span aria-hidden="true">·</span>
-          <span className="font-mono-tabular">v1.2.5 / GDB 1.0 / TB 1.0 / AB 1.0 / NB 1.0 / MI 1.0 / AU 1.0 / SIM 1.0 / PR 1.0 / QA 1.0 / SM 1.0 / MDP 1.0</span>
+          <span className="font-mono-tabular">v1.2.5 / GDB 1.0 / TB 1.0 / AB 1.0 / NB 1.0 / MI 1.0 / AU 1.0 / SIM 1.0 / PR 1.0 / QA 1.0 / SM 1.0 / MDP 1.0 / AI 1.0 / S0 1.0 / WMP 1.0 / S1 1.0</span>
           <span aria-hidden="true">·</span>
           <span>20 Gestores desacoplados</span>
         </div>

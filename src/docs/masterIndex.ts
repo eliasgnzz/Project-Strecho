@@ -42,7 +42,7 @@ export interface OfficialDocumentEntry {
   readonly category: DocumentStageCategory;
   readonly responsibility: string;
   readonly filePath: string | null;
-  readonly viewerTabId: 'mi' | 'mdp' | 'sm' | 'qa' | 'pr' | 'sim' | 'au' | 'gdb' | 'tb' | 'ab' | 'nb' | 'liveops' | null;
+  readonly viewerTabId: 's1' | 'wmpr' | 's0' | 'ai' | 'mi' | 'mdp' | 'sm' | 'qa' | 'pr' | 'sim' | 'au' | 'gdb' | 'tb' | 'ab' | 'nb' | 'liveops' | null;
   readonly chapterOrSectionCount: string;
   readonly dependencies: readonly string[];
 }
@@ -78,7 +78,7 @@ export interface MasterTraceabilityEntry {
   readonly relatedChapters: string;
   readonly potentialImpact: string;
   readonly reviewStatus: 'Aprobado' | 'En Desarrollo' | 'Planificado';
-  readonly viewerTabId: 'mdp' | 'sm' | 'qa' | 'pr' | 'sim' | 'au' | 'gdb' | 'tb' | 'ab' | 'nb' | 'liveops' | null;
+  readonly viewerTabId: 's1' | 'wmpr' | 's0' | 'ai' | 'mdp' | 'sm' | 'qa' | 'pr' | 'sim' | 'au' | 'gdb' | 'tb' | 'ab' | 'nb' | 'liveops' | null;
 }
 
 export interface MasterChangeLogEntry {
@@ -386,6 +386,76 @@ export const OFFICIAL_DOCUMENT_CATALOG: readonly OfficialDocumentEntry[] = [
     viewerTabId: 'mdp',
     chapterOrSectionCount: '50 capítulos · 7 Fases · 8 ADR-MDP · RACI',
     dependencies: ['PE-MI-1.0', 'PE-GDB-1.0', 'PE-TB-1.0', 'PE-AB-1.0', 'PE-NB-1.0', 'PE-AU-1.0', 'PE-SIM-1.0', 'PE-PR-1.0', 'PE-QA-1.0', 'PE-SM-1.0', 'Live Ops v1.2.5'],
+  },
+  {
+    id: 'doc_audit',
+    code: 'PE-AI-1.0',
+    title: 'Auditoría Integral 1.0',
+    version: '1.0',
+    status: 'APROBADA',
+    statusLabel: 'Aprobada · Dictamen Certificado c/ Obs.',
+    category: 'Documentos Fundacionales',
+    responsibility: 'Informe ejecutivo independiente del Comité de Auditoría (No Biblia): verifica coherencia, madurez (Definido · 96.4 %), riesgos, trazabilidad 100 % y emite la certificación oficial para iniciar producción a gran escala.',
+    filePath: '/AUDITORIA_INTEGRAL.md',
+    viewerTabId: 'ai',
+    chapterOrSectionCount: '50 secciones · Cuadro 12 Docs · 8 ADR-AI · RACI',
+    dependencies: ['PE-MI-1.0', 'PE-GDB-1.0', 'PE-TB-1.0', 'PE-AB-1.0', 'PE-NB-1.0', 'PE-AU-1.0', 'PE-SIM-1.0', 'PE-PR-1.0', 'PE-QA-1.0', 'PE-SM-1.0', 'PE-MDP-1.0', 'Live Ops v1.2.5'],
+  },
+  {
+    id: 'doc_sprint_0',
+    code: 'PE-S0-1.0',
+    title: 'Sprint 0 — Foundation / Kernel',
+    version: '1.0',
+    status: 'APROBADA',
+    statusLabel: 'Aprobada · Ejecución Kernel M1',
+    category: 'Documentos Fundacionales',
+    responsibility: 'Primer sprint oficial de ingeniería (No Biblia): cimientos Unity 6 LTS, 8 .asmdef acíclicos, Git Flow + LFS, CI/CD, Bootstrap, DI AOT-safe, EventBus 0-GC, AtomicSaveSystem, SceneLoader + Addressables + Streaming 400×400m, Perfiles PC/Tablet/Mobile 6 GB, DoR/DoD, Backlog y ADR-S0-001..008.',
+    filePath: '/SPRINT_0_FOUNDATION_KERNEL.md',
+    viewerTabId: 's0',
+    chapterOrSectionCount: '50 apartados · 8 .asmdef · 12 Backlog · 8 ADR-S0',
+    dependencies: ['PE-MI-1.0', 'PE-TB-1.0', 'PE-PR-1.0', 'PE-QA-1.0', 'PE-MDP-1.0', 'PE-AI-1.0'],
+  },
+  {
+    id: 'doc_wmpr',
+    code: 'PE-WMPR-1.0',
+    title: 'World Master Plan Review 1.0',
+    version: '1.0',
+    status: 'APROBADA',
+    statusLabel: 'Aprobada · Aprobado con Ajustes Menores',
+    category: 'Documentos Fundacionales',
+    responsibility: 'Auditoría técnica, artística y de gameplay en 50 apartados y 19 análisis especializados sobre el plano oficial del Estrecho. Valida escalabilidad, streaming 400×400 m y 6 ajustes menores AJ-WMP-01..06 sin rediseñar la geografía.',
+    filePath: '/WORLD_MASTER_PLAN_REVIEW.md',
+    viewerTabId: 'wmpr',
+    chapterOrSectionCount: '50 apartados · 19 análisis · 16 nodos · 6 Ajustes',
+    dependencies: ['PE-MI-1.0', 'PE-GDB-1.0', 'PE-TB-1.0', 'PE-AB-1.0', 'PE-NB-1.0', 'PE-S0-1.0'],
+  },
+  {
+    id: 'doc_wmp',
+    code: 'PE-WMP-1.0',
+    title: 'World Master Plan 1.0 (Mapa Oficial)',
+    version: '1.0',
+    status: 'APROBADA',
+    statusLabel: 'Oficial · Referencia Única World Design',
+    category: 'Documentos Fundacionales',
+    responsibility: 'Estatuto oficial que declara el plano revisado como mapa definitivo de producción de PROJECT ESTRECHO, congela modificaciones geográficas bajo Comité, certifica streaming 400×400 m y fija la base para VS → Alpha → Beta → RC → Gold Master → Live Ops.',
+    filePath: '/WORLD_MASTER_PLAN_1_0.md',
+    viewerTabId: 'wmpr',
+    chapterOrSectionCount: '5 cláusulas · Plano Oficial · 16 Nodos · Rejilla 400×400m',
+    dependencies: ['PE-WMPR-1.0', 'PE-MI-1.0', 'PE-S0-1.0'],
+  },
+  {
+    id: 'doc_sprint_1',
+    code: 'PE-S1-1.0',
+    title: 'Sprint 1 — Core Gameplay Framework',
+    version: '1.0',
+    status: 'APROBADA',
+    statusLabel: 'Completado · Primer Loop Jugable M1+',
+    category: 'Documentos Fundacionales',
+    responsibility: 'Primer framework jugable oficial (No Biblia): locomoción completa (Walk/Sprint/Crouch/Jump/Vault), FSM 9 estados, cámara/retícula dinámica, interacción IInteractable, recolección/loot, inventario 24 slots/45kg, equipamiento/hotbar 0–5, HUD, Pausa, Opciones, Save/Load v2, streaming S_1_5 y paridad táctil PC/Tablet/Móvil.',
+    filePath: '/SPRINT_1_CORE_GAMEPLAY.md',
+    viewerTabId: 's1',
+    chapterOrSectionCount: '50 apartados · 5 .asmdef · 6 Backlogs · 8 ADR-S1 · Loop Vivo',
+    dependencies: ['PE-MI-1.0', 'PE-S0-1.0', 'PE-WMP-1.0', 'PE-MDP-1.0'],
   },
   {
     id: 'doc_corporate',
@@ -756,6 +826,56 @@ export const MASTER_TRACEABILITY_SUMMARY: readonly MasterTraceabilityEntry[] = [
     reviewStatus: 'Aprobado',
     viewerTabId: 'mdp',
   },
+  {
+    id: 'tr_audit',
+    document: 'Auditoría Integral 1.0 (Certificación Ejecutiva)',
+    code: 'PE-AI-1.0',
+    dependencies: ['PE-MI-1.0', 'PE-GDB-1.0', 'PE-TB-1.0', 'PE-AB-1.0', 'PE-NB-1.0', 'PE-AU-1.0', 'PE-SIM-1.0', 'PE-PR-1.0', 'PE-QA-1.0', 'PE-SM-1.0', 'PE-MDP-1.0', 'Live Ops v1.2.5'],
+    relatedChapters: 'AI-01 a AI-50 · Cuadro 12 Docs · Hallazgos/Obs./Rec. · 8 ADR-AI · Dictamen Final',
+    potentialImpact: 'Certifica madurez y preparación para producción (96.4 % · 0 Sev-0) sin modificar ninguna Biblia aprobada.',
+    reviewStatus: 'Aprobado',
+    viewerTabId: 'ai',
+  },
+  {
+    id: 'tr_sprint_0',
+    document: 'Sprint 0 — Foundation / Kernel (PE-S0-1.0)',
+    code: 'PE-S0-1.0',
+    dependencies: ['PE-MI-1.0', 'PE-TB-1.0', 'PE-PR-1.0', 'PE-QA-1.0', 'PE-MDP-1.0', 'PE-AI-1.0'],
+    relatedChapters: 'S0-01 a S0-50 · 8 .asmdef · Git/CI · Kernel Core · Perfiles PC/Tablet/Móvil 6 GB · DoR/DoD · 8 ADR-S0',
+    potentialImpact: 'Construye el núcleo técnico oficial y atiende OBS-03/REC-01..02 para habilitar Vertical Slice (M2).',
+    reviewStatus: 'Aprobado',
+    viewerTabId: 's0',
+  },
+  {
+    id: 'tr_wmpr',
+    document: 'World Master Plan Review 1.0 (PE-WMPR-1.0)',
+    code: 'PE-WMPR-1.0',
+    dependencies: ['PE-MI-1.0', 'PE-GDB-1.0', 'PE-TB-1.0', 'PE-AB-1.0', 'PE-NB-1.0', 'PE-S0-1.0'],
+    relatedChapters: 'WMPR-01 a WMPR-50 · 19 Análisis · Dictamen APROBADO CON AJUSTES MENORES (AJ-WMP-01..06)',
+    potentialImpact: 'Certifica el plano oficial del Estrecho sin alterar Biblias ni geografía, desbloqueando el Vertical Slice 3D.',
+    reviewStatus: 'Aprobado',
+    viewerTabId: 'wmpr',
+  },
+  {
+    id: 'tr_wmp',
+    document: 'World Master Plan 1.0 — Referencia Oficial World Design (PE-WMP-1.0)',
+    code: 'PE-WMP-1.0',
+    dependencies: ['PE-WMPR-1.0', 'PE-MI-1.0', 'PE-S0-1.0'],
+    relatedChapters: '5 Cláusulas Rectoras · 16 Nodos Maestros · Compatibilidad Streaming 400×400 m',
+    potentialImpact: 'Congela la macro-geografía oficial de producción (VS → Alpha → Beta → RC → Gold Master → Live Ops).',
+    reviewStatus: 'Aprobado',
+    viewerTabId: 'wmpr',
+  },
+  {
+    id: 'tr_sprint_1',
+    document: 'Sprint 1 — Core Gameplay Framework (PE-S1-1.0)',
+    code: 'PE-S1-1.0',
+    dependencies: ['PE-MI-1.0', 'PE-S0-1.0', 'PE-WMP-1.0', 'PE-GDB-1.0', 'PE-TB-1.0'],
+    relatedChapters: 'S1-01 a S1-50 · 5 .asmdef · UML + 4 Mermaid · 6 Backlogs · DoR/DoD · 8 ADR-S1',
+    potentialImpact: 'Entrega el primer bucle jugable real multiplataforma sobre Kernel Sprint 0 y coordenadas Base Vigía Sur (S_1_5) sin alterar Biblias ni WMP.',
+    reviewStatus: 'Aprobado',
+    viewerTabId: 's1',
+  },
 ];
 
 export const MASTER_CHANGE_LOG: readonly MasterChangeLogEntry[] = [
@@ -878,5 +998,45 @@ export const MASTER_CHANGE_LOG: readonly MasterChangeLogEntry[] = [
     affectedBibles: ['Master Development Plan 1.0', 'Master Index 1.0', 'Todas las Biblias Aprobadas 1–8', 'Live Ops v1.2.5'],
     impactAssessment: 'Cierra la fase de definición e inaugura oficialmente la ejecución controlada del desarrollo AAA multiplataforma sin alterar las Biblias aprobadas.',
     reviewOutcome: 'APROBADO POR COMITÉ · EJECUCIÓN ACTIVA',
+  },
+  {
+    id: 'chg_13',
+    date: '2026-12-07',
+    version: '1.0 (AI)',
+    responsible: 'Comité Ejecutivo de Auditoría (12 Direcciones)',
+    reason: 'Emisión de AUDITORÍA INTEGRAL 1.0 (PE-AI-1.0): informe independiente (No Biblia) de 50 secciones sobre los 12 documentos aprobados, 494 capítulos, 72 ADRs y arquitectura de workspace.',
+    affectedBibles: ['Auditoría Integral 1.0', 'Corpus Completo PROJECT ESTRECHO (Sin alteración normativa de Biblias 1–8)'],
+    impactAssessment: 'Cumplimiento global 96.4 %, madurez Definido, riesgo Bajo, 0 contradicciones Sev-0 y 5 observaciones acotadas (OBS-01..05).',
+    reviewOutcome: 'CERTIFICADO PARA PRODUCCIÓN CON OBSERVACIONES',
+  },
+  {
+    id: 'chg_14',
+    date: '2026-12-07',
+    version: '1.0 (S0)',
+    responsible: 'CTO, Lead Software Architect, Technical Director, DevOps Lead & Principal Unity Engineer',
+    reason: 'Lanzamiento de SPRINT 0 — FOUNDATION / KERNEL (PE-S0-1.0): 50 apartados de ejecución Unity 6 LTS + Kernel TypeScript, 8 .asmdef DAG, Git Flow/LFS, CI/CD, DI/EventBus/AtomicSave/Streaming, perfiles PC/Tablet/Mobile 6 GB, DoR/DoD, Backlog inicial y 8 ADR-S0.',
+    affectedBibles: ['Sprint 0 Kernel (PE-S0-1.0)', 'Master Index 1.0', 'Master Development Plan 1.0 (Sin alterar Biblias 1–8)'],
+    impactAssessment: 'Inaugura oficialmente la producción técnica sobre Kernel verificado sin deuda técnica crítica.',
+    reviewOutcome: 'APROBADO · KERNEL M1 EN EJECUCIÓN',
+  },
+  {
+    id: 'chg_15',
+    date: '2026-12-07',
+    version: '1.0 (WMPR / WMP)',
+    responsible: 'Comité Oficial de Revisión del Mundo (World, Level, Environment, Technical, Open World, Gameplay & Production Directors)',
+    reason: 'Emisión de WORLD MASTER PLAN REVIEW 1.0 (PE-WMPR-1.0) en 50 apartados + 19 análisis y promulgación oficial del WORLD MASTER PLAN 1.0 (PE-WMP-1.0) como mapa definitivo de World Design compatible con cuadrantes 400×400 m.',
+    affectedBibles: ['World Master Plan 1.0 (PE-WMP-1.0)', 'World Master Plan Review 1.0 (PE-WMPR-1.0)', 'Master Index 1.0 (Sin alterar Biblias 1–8)'],
+    impactAssessment: 'Plano oficial congelado para Vertical Slice → Alpha → Beta → RC → Gold Master → Live Ops con 6 ajustes menores en capa táctica UI (AJ-WMP-01..06).',
+    reviewOutcome: 'APROBADO PARA PRODUCCIÓN CON AJUSTES MENORES',
+  },
+  {
+    id: 'chg_16',
+    date: '2026-12-07',
+    version: '1.0 (S1)',
+    responsible: 'Lead Gameplay Programmer, Gameplay Director, Technical Director, CTO, Principal Unity Engineer, UX Director, Network Gameplay Architect & Executive Producer',
+    reason: 'Cierre e implementación de SPRINT 1 — CORE GAMEPLAY FRAMEWORK (PE-S1-1.0): 50 apartados técnicos, 5 .asmdef leaf, FSM 9 estados, locomoción/crouch/jump/vault, cámara/retícula dinámica, IInteractable/loot, inventario 24 slots/45kg, hotbar 0–5, HUD, Pausa, Opciones, Save/Load v2 y controles táctiles unificados PC/Tablet/Móvil.',
+    affectedBibles: ['Sprint 1 — Core Gameplay Framework (PE-S1-1.0)', 'Master Index 1.0 (Sin alterar Biblias 1–8 ni WMP 1.0)'],
+    impactAssessment: 'Primer loop vertical 100 % jugable verificado y conectado con cuadrantes 400×400 m; proyecto listo para iniciar Sprint 2.',
+    reviewOutcome: 'COMPLETADO AL 100 % · LISTO SPRINT 2',
   },
 ];

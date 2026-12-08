@@ -32,6 +32,18 @@ import { PRODUCTION_BIBLE_CHAPTERS } from '../../docs/productionBible';
 import { QA_LIVEOPS_BIBLE_CHAPTERS } from '../../docs/qaLiveOpsBible';
 import { STUDIO_MANUAL_CHAPTERS } from '../../docs/studioManual';
 import { MASTER_DEV_PLAN_CHAPTERS } from '../../docs/masterDevPlan';
+import { AUDIT_INTEGRAL_SECTIONS } from '../../docs/auditIntegral';
+import { SPRINT_ZERO_SECTIONS } from '../../docs/sprintZero';
+import {
+  WMP_OFFICIAL_CHARTER,
+  WMPR_MAP_PINS,
+  WORLD_MASTER_PLAN_REVIEW_ITEMS,
+} from '../../docs/worldMasterPlanReview';
+import {
+  S1_ADR_RECORDS,
+  S1_ALL_SECTIONS,
+  S1_BACKLOG_TASKS,
+} from '../../docs/sprintOne';
 import { MASTER_INDEX_SECTIONS } from '../../docs/masterIndex';
 import {
   BuildingBlueprintDefinition,
@@ -159,6 +171,46 @@ export class DataManager implements ISystem {
       'master_dev_plan',
       1,
       MASTER_DEV_PLAN_CHAPTERS as unknown as Array<{ id: string }>
+    );
+    this.registerTable(
+      'audit_integral',
+      1,
+      AUDIT_INTEGRAL_SECTIONS as unknown as Array<{ id: string }>
+    );
+    this.registerTable(
+      'sprint_zero_kernel',
+      1,
+      SPRINT_ZERO_SECTIONS as unknown as Array<{ id: string }>
+    );
+    this.registerTable(
+      'world_master_plan_review',
+      1,
+      WORLD_MASTER_PLAN_REVIEW_ITEMS as unknown as Array<{ id: string }>
+    );
+    this.registerTable(
+      'world_master_plan_nodes',
+      1,
+      WMPR_MAP_PINS as unknown as Array<{ id: string }>
+    );
+    this.registerTable(
+      'world_master_plan_charter',
+      1,
+      WMP_OFFICIAL_CHARTER.clauses as unknown as Array<{ id: string }>
+    );
+    this.registerTable(
+      'sprint_one_gameplay',
+      1,
+      S1_ALL_SECTIONS as unknown as Array<{ id: string }>
+    );
+    this.registerTable(
+      'sprint_one_backlog',
+      1,
+      S1_BACKLOG_TASKS as unknown as Array<{ id: string }>
+    );
+    this.registerTable(
+      'sprint_one_adrs',
+      1,
+      S1_ADR_RECORDS as unknown as Array<{ id: string }>
     );
   }
 

@@ -16,6 +16,10 @@ import { ProductionBibleView } from './ProductionBibleView';
 import { QaLiveOpsBibleView } from './QaLiveOpsBibleView';
 import { StudioManualView } from './StudioManualView';
 import { MasterDevPlanView } from './MasterDevPlanView';
+import { AuditIntegralView } from './AuditIntegralView';
+import { SprintZeroView } from './SprintZeroView';
+import { WorldMasterPlanReviewView } from './WorldMasterPlanReviewView';
+import { SprintOneView } from './SprintOneView';
 
 interface ArchitectureDocsViewProps {
   snapshot: EngineSnapshot;
@@ -36,7 +40,7 @@ export const ArchitectureDocsView: React.FC<ArchitectureDocsViewProps> = ({
   const { engine, settings } = snapshot;
   const lang = settings.language;
   const isEs = lang === 'es';
-  const [sectionTab, setSectionTab] = useState<'mi' | 'mdp' | 'sm' | 'qa' | 'pr' | 'sim' | 'au' | 'nb' | 'ab' | 'tb' | 'gdb' | 'liveops' | 'systems' | 'versions' | 'data'>('mdp');
+  const [sectionTab, setSectionTab] = useState<'s1' | 'wmpr' | 's0' | 'ai' | 'mi' | 'mdp' | 'sm' | 'qa' | 'pr' | 'sim' | 'au' | 'nb' | 'ab' | 'tb' | 'gdb' | 'liveops' | 'systems' | 'versions' | 'data'>('s1');
   const [phaseFilter, setPhaseFilter] = useState<SystemInitPhase | 'ALL'>('ALL');
   const [selectedTableId, setSelectedTableId] = useState<string>('items');
   const [auditEvents, setAuditEvents] = useState<readonly EventAuditRecord[]>(() =>
@@ -82,7 +86,7 @@ export const ArchitectureDocsView: React.FC<ArchitectureDocsViewProps> = ({
           </h1>
         </div>
         <span className="hidden sm:inline text-xs font-mono-tabular text-[#8B94A3]">
-          MI 1.0 · Orden 1–8 + MDP 1.0 · 20 ISystem · {registeredTables.length} Tables
+          MI 1.0 · Orden 1–8 + S0 + WMP + S1 1.0 · 20 ISystem · {registeredTables.length} Tables
         </span>
       </header>
 
@@ -90,6 +94,10 @@ export const ArchitectureDocsView: React.FC<ArchitectureDocsViewProps> = ({
         {/* Top Section Navigation Tabs */}
         <div className="flex flex-wrap items-center gap-1 p-1 rounded-md bg-[#11151B] border border-[#242B35] w-fit">
           {[
+            { id: 's1' as const, label: isEs ? 'Sprint 1 Gameplay (50)' : 'Sprint 1 Gameplay (50)' },
+            { id: 'wmpr' as const, label: isEs ? 'World Master Plan 1.0 (50)' : 'World Master Plan 1.0 (50)' },
+            { id: 's0' as const, label: isEs ? 'Sprint 0 Kernel (50)' : 'Sprint 0 Kernel (50)' },
+            { id: 'ai' as const, label: isEs ? 'Auditoría Integral 1.0 (50)' : 'Integral Audit 1.0 (50)' },
             { id: 'mi' as const, label: isEs ? 'Master Index 1.0' : 'Master Index 1.0' },
             { id: 'mdp' as const, label: isEs ? 'Master Dev Plan 1.0 (50)' : 'Master Dev Plan 1.0 (50)' },
             { id: 'sm' as const, label: isEs ? 'Studio Manual 1.0 (50)' : 'Studio Manual 1.0 (50)' },
@@ -103,7 +111,7 @@ export const ArchitectureDocsView: React.FC<ArchitectureDocsViewProps> = ({
             { id: 'gdb' as const, label: isEs ? 'Game Design Bible 1.0 (44)' : 'Game Design Bible 1.0 (44)' },
             { id: 'liveops' as const, label: isEs ? 'Plan Maestro v1.2.5 (12 Pilares)' : 'Live Ops Master Plan v1.2.5' },
             { id: 'systems' as const, label: isEs ? 'Sistemas (20)' : 'Systems (20)' },
-            { id: 'versions' as const, label: isEs ? 'Versiones (v0.1 – MDP 1.0)' : 'Versions (v0.1 – MDP 1.0)' },
+            { id: 'versions' as const, label: isEs ? 'Versiones (v0.1 – S1 1.0)' : 'Versions (v0.1 – S1 1.0)' },
             { id: 'data' as const, label: isEs ? 'Tablas de Datos (DataManager)' : 'Data Tables (DataManager)' },
           ].map((tab) => (
             <button
@@ -120,6 +128,14 @@ export const ArchitectureDocsView: React.FC<ArchitectureDocsViewProps> = ({
             </button>
           ))}
         </div>
+
+        {sectionTab === 's1' && <SprintOneView snapshot={snapshot} />}
+
+        {sectionTab === 'wmpr' && <WorldMasterPlanReviewView snapshot={snapshot} />}
+
+        {sectionTab === 's0' && <SprintZeroView snapshot={snapshot} />}
+
+        {sectionTab === 'ai' && <AuditIntegralView snapshot={snapshot} />}
 
         {sectionTab === 'mi' && (
           <MasterIndexView snapshot={snapshot} onNavigateSection={setSectionTab} />

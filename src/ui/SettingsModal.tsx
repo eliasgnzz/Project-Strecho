@@ -32,6 +32,8 @@ const ACTION_LABELS: Record<InputAction, { es: string; en: string }> = {
   MOVE_LEFT: { es: 'Desplazar Izquierda', en: 'Strafe Left' },
   MOVE_RIGHT: { es: 'Desplazar Derecha', en: 'Strafe Right' },
   SPRINT: { es: 'Esprintar', en: 'Sprint' },
+  CROUCH: { es: 'Agacharse', en: 'Crouch' },
+  JUMP: { es: 'Saltar / Trepar', en: 'Jump / Vault' },
 };
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({ snapshot, onClose }) => {

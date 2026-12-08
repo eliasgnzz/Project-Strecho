@@ -52,10 +52,10 @@ export const GameWorldCanvas: React.FC<GameWorldCanvasProps> = ({ snapshot }) =>
 
     const handleKeyQuickSlot = (e: KeyboardEvent) => {
       if (engine.inputManager.getContext() !== 'GAMEPLAY') return;
-      const slotWeapons = ['knife', 'pistol', 'shotgun', 'rifle', 'sniper'];
-      if (e.key >= '1' && e.key <= '5') {
-        const wId = slotWeapons[parseInt(e.key, 10) - 1];
-        if (wId) engine.playerManager.equipWeapon(wId);
+      if (e.key === '0' || e.code === 'Backquote') {
+        engine.playerManager.selectHotbarSlot(0);
+      } else if (e.key >= '1' && e.key <= '5') {
+        engine.playerManager.selectHotbarSlot(parseInt(e.key, 10));
       }
     };
     window.addEventListener('keydown', handleKeyQuickSlot);
@@ -371,23 +371,24 @@ export const GameWorldCanvas: React.FC<GameWorldCanvasProps> = ({ snapshot }) =>
 
       // 11. Player Operator (when on foot)
       if (!player.activeVehicleId) {
+        const liftY = player.verticalHeight * 16;
         if (player.flashlightOn) {
           const coneGrad = ctx.createRadialGradient(
             player.x,
-            player.y,
+            player.y - liftY,
             10,
             player.x + Math.cos(player.aimAngle) * 140,
-            player.y + Math.sin(player.aimAngle) * 140,
+            player.y - liftY + Math.sin(player.aimAngle) * 140,
             180
           );
           coneGrad.addColorStop(0, 'rgba(253, 230, 138, 0.24)');
           coneGrad.addColorStop(1, 'rgba(253, 230, 138, 0)');
           ctx.fillStyle = coneGrad;
           ctx.beginPath();
-          ctx.moveTo(player.x, player.y);
+          ctx.moveTo(player.x, player.y - liftY);
           ctx.arc(
             player.x,
-            player.y,
+            player.y - liftY,
             240,
             player.aimAngle - 0.34,
             player.aimAngle + 0.34
@@ -396,20 +397,53 @@ export const GameWorldCanvas: React.FC<GameWorldCanvasProps> = ({ snapshot }) =>
           ctx.fill();
         }
 
-        ctx.save();
-        ctx.translate(player.x, player.y);
-        ctx.rotate(player.aimAngle);
-        ctx.fillStyle = '#F59E0B';
+        // Ground shadow under operator (scales down slightly during jump/vault)
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
         ctx.beginPath();
-        ctx.arc(0, 0, 13, 0, Math.PI * 2);
+        ctx.ellipse(
+          player.x,
+          player.y + 4,
+          Math.max(7, 13 - player.verticalHeight * 4),
+          Math.max(5, 9 - player.verticalHeight * 3),
+          0,
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(player.x, player.y - liftY);
+        ctx.rotate(player.aimAngle);
+
+        if (player.isCrouching) {
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.arc(0, 0, 15, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        const bodyRadius = player.isCrouching ? 10.5 : 13;
+        ctx.fillStyle =
+          player.movementState === 'VAULT_CLIMB'
+            ? '#38BDF8'
+            : player.isCrouching
+              ? '#D97706'
+              : '#F59E0B';
+        ctx.beginPath();
+        ctx.arc(0, 0, bodyRadius, 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = '#0B0D10';
         ctx.lineWidth = 2;
         ctx.stroke();
 
-        // Weapon barrel silhouette
-        ctx.fillStyle = '#CBD5E1';
-        ctx.fillRect(8, -2.5, 14, 5);
+        // Weapon barrel silhouette (only when armed)
+        if (player.equippedWeaponId) {
+          ctx.fillStyle = '#CBD5E1';
+          ctx.fillRect(bodyRadius - 4, -2.5, 13, 5);
+        }
         ctx.restore();
       }
 
@@ -485,6 +519,44 @@ export const GameWorldCanvas: React.FC<GameWorldCanvasProps> = ({ snapshot }) =>
         ctx.stroke();
       }
 
+      // 15. Dynamic Tactical Aiming Reticle (Gameplay Only)
+      if (engine.inputManager.getContext() === 'GAMEPLAY' && mouseRef.current.x > 0 && mouseRef.current.y > 0) {
+        const rx = mouseRef.current.x;
+        const ry = mouseRef.current.y;
+        const gap =
+          player.movementState === 'CROUCH_IDLE' || player.movementState === 'CROUCH_WALK'
+            ? 4
+            : player.movementState === 'SPRINT' || player.movementState === 'AIRBORNE_JUMP'
+              ? 12
+              : player.movementState === 'WALK'
+                ? 8
+                : 6;
+        const arm = 7;
+        ctx.save();
+        ctx.strokeStyle = engine.playerManager.isReloading()
+          ? 'rgba(245, 158, 11, 0.85)'
+          : player.equippedWeaponId
+            ? 'rgba(248, 250, 252, 0.85)'
+            : 'rgba(148, 163, 184, 0.7)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(rx - gap - arm, ry);
+        ctx.lineTo(rx - gap, ry);
+        ctx.moveTo(rx + gap, ry);
+        ctx.lineTo(rx + gap + arm, ry);
+        ctx.moveTo(rx, ry - gap - arm);
+        ctx.lineTo(rx, ry - gap);
+        ctx.moveTo(rx, ry + gap);
+        ctx.lineTo(rx, ry + gap + arm);
+        ctx.stroke();
+
+        ctx.fillStyle = '#F59E0B';
+        ctx.beginPath();
+        ctx.arc(rx, ry, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
       rafId = window.requestAnimationFrame(renderFrame);
     };
 
@@ -545,8 +617,22 @@ export const GameWorldCanvas: React.FC<GameWorldCanvasProps> = ({ snapshot }) =>
       onMouseLeave={() => {
         mouseRef.current.down = false;
       }}
+      onTouchStart={(e) => {
+        const touch = e.touches[0];
+        if (!touch) return;
+        const pos = getScaledPos(touch.clientX, touch.clientY);
+        mouseRef.current.x = pos.x;
+        mouseRef.current.y = pos.y;
+      }}
+      onTouchMove={(e) => {
+        const touch = e.touches[0];
+        if (!touch) return;
+        const pos = getScaledPos(touch.clientX, touch.clientY);
+        mouseRef.current.x = pos.x;
+        mouseRef.current.y = pos.y;
+      }}
       onContextMenu={(e) => e.preventDefault()}
-      className="block w-full h-full cursor-crosshair select-none"
+      className="block w-full h-full cursor-none select-none touch-none"
     />
   );
 };

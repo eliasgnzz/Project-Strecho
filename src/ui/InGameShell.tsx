@@ -1,19 +1,28 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
   Backpack,
   Bell,
   BookOpen,
   Compass,
+  Crosshair,
   Fuel,
   Hammer,
   HeartPulse,
   MessageSquare,
+  Monitor,
   Pause,
   Save,
+  Smartphone,
   Sparkles,
   Store,
+  Tablet,
 } from 'lucide-react';
-import { EngineLifecycleState, UIPanelId } from '../engine/types';
+import { PlatformProfileId } from '../engine/kernel/PlatformProfile';
+import { EngineLifecycleState, InputAction, UIPanelId } from '../engine/types';
 import { EngineSnapshot } from '../engine/useEngine';
 import { GameWorldCanvas } from './GameWorldCanvas';
 import { ModularPanelsShell } from './ModularPanelsShell';
@@ -59,9 +68,16 @@ export const InGameShell: React.FC<InGameShellProps> = ({
   const isGameOver = lifecycleState === EngineLifecycleState.GAME_OVER;
   const lang = settings.language;
   const isEs = lang === 'es';
+  const [controlProfile, setControlProfile] = useState<PlatformProfileId>(() => {
+    if (typeof window !== 'undefined' && window.innerWidth <= 640) return 'MOBILE_6GB';
+    if (typeof window !== 'undefined' && window.innerWidth <= 1024) return 'TABLET_HIGH';
+    return 'PC_DESKTOP';
+  });
 
   const player = engine.playerManager.getState();
-  const activeWeapon = engine.dataManager.getWeapon(player.equippedWeaponId);
+  const activeWeapon = player.equippedWeaponId
+    ? engine.dataManager.getWeapon(player.equippedWeaponId)
+    : undefined;
   const magCount = activeWeapon ? player.magazines[activeWeapon.id] ?? 0 : 0;
   const reserveCount = activeWeapon?.ammoItemId
     ? engine.inventoryManager.getItemCount(activeWeapon.ammoItemId)
@@ -79,6 +95,10 @@ export const InGameShell: React.FC<InGameShellProps> = ({
   const trackedQuest = engine.questManager.getTrackedQuest();
   const prompt = engine.gameManager.getNearestInteractionPrompt();
   const latestNotification = notifications[0] ?? null;
+
+  const holdVirtual = (action: InputAction, held: boolean) => {
+    engine.inputManager.setVirtualActionHeld(action, held);
+  };
 
   return (
     <div
@@ -99,6 +119,9 @@ export const InGameShell: React.FC<InGameShellProps> = ({
           <span className="hidden md:inline text-xs font-mono-tabular text-amber-400">
             {player.credits} CR
           </span>
+          <span className="hidden xl:inline px-2 py-0.5 rounded bg-[#161B23] border border-[#28303D] text-[11px] font-mono-tabular text-[#8B94A3]">
+            {player.currentSectorKey} · {player.movementState}
+          </span>
         </div>
 
         {/* Tracked Quest & Environmental Readout */}
@@ -118,6 +141,30 @@ export const InGameShell: React.FC<InGameShellProps> = ({
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          <div className="hidden sm:flex items-center rounded-md border border-[#28303D] bg-[#10141A] p-0.5">
+            {(
+              [
+                { id: 'PC_DESKTOP', icon: Monitor, title: 'PC' },
+                { id: 'TABLET_HIGH', icon: Tablet, title: 'Tablet' },
+                { id: 'MOBILE_6GB', icon: Smartphone, title: 'Mobile' },
+              ] as const
+            ).map(({ id, icon: Icon, title }) => (
+              <button
+                key={id}
+                type="button"
+                title={title}
+                onClick={() => setControlProfile(id)}
+                className={`p-1.5 rounded text-xs cursor-pointer ${
+                  controlProfile === id
+                    ? 'bg-amber-600 text-[#0B0D10]'
+                    : 'text-[#8B94A3] hover:text-[#E6E8EC]'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+              </button>
+            ))}
+          </div>
+
           <button
             type="button"
             onClick={() => engine.gameManager.saveCurrentSession()}
@@ -274,19 +321,33 @@ export const InGameShell: React.FC<InGameShellProps> = ({
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-xs font-semibold text-[#F5F7FA]">
-                    {activeWeapon?.name[lang] ?? '—'}
+                    {activeWeapon?.name[lang] ?? (isEs ? 'Desarmado' : 'Unarmed')}
                   </span>
                   <span className="font-mono-tabular text-sm font-bold text-amber-400">
-                    {activeWeapon?.kind === 'melee'
-                      ? '∞'
-                      : isReloading
-                        ? isEs
-                          ? 'REC...'
-                          : 'RLD...'
-                        : `${magCount} / ${reserveCount}`}
+                    {!activeWeapon
+                      ? '—'
+                      : activeWeapon.kind === 'melee'
+                        ? '∞'
+                        : isReloading
+                          ? isEs
+                            ? 'REC...'
+                            : 'RLD...'
+                          : `${magCount} / ${reserveCount}`}
                   </span>
                 </div>
                 <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    title={isEs ? 'Desequipar (0)' : 'Unequip (0)'}
+                    onClick={() => engine.playerManager.selectHotbarSlot(0)}
+                    className={`w-8 py-1 rounded text-[11px] font-mono-tabular border cursor-pointer ${
+                      !player.equippedWeaponId
+                        ? 'bg-amber-600 border-amber-500 text-[#0B0D10] font-bold'
+                        : 'bg-[#161B23] border-[#28303D] text-[#C7CFD9] hover:bg-[#1E2530]'
+                    }`}
+                  >
+                    0
+                  </button>
                   {(['knife', 'pistol', 'shotgun', 'rifle', 'sniper'] as const).map(
                     (wId, idx) => {
                       const wDef = engine.dataManager.getWeapon(wId);
@@ -299,7 +360,7 @@ export const InGameShell: React.FC<InGameShellProps> = ({
                           key={wId}
                           type="button"
                           disabled={!owned}
-                          onClick={() => engine.playerManager.equipWeapon(wId)}
+                          onClick={() => engine.playerManager.selectHotbarSlot(idx + 1)}
                           className={`flex-1 py-1 rounded text-[11px] font-mono-tabular border cursor-pointer ${
                             isEq
                               ? 'bg-amber-600 border-amber-500 text-[#0B0D10] font-bold'
@@ -314,10 +375,123 @@ export const InGameShell: React.FC<InGameShellProps> = ({
                     }
                   )}
                 </div>
+                <div className="flex items-center justify-between text-[10px] font-mono-tabular text-[#8B94A3] pt-0.5">
+                  <span>
+                    {engine.inputManager.getBindingLabel('CROUCH')}: {isEs ? 'Agachar' : 'Crouch'}
+                  </span>
+                  <span>
+                    {engine.inputManager.getBindingLabel('JUMP')}: {isEs ? 'Saltar/Trepar' : 'Jump/Vault'}
+                  </span>
+                </div>
               </div>
             )}
           </div>
         </div>
+
+        {/* Tablet / Mobile Unified Virtual Touch Overlay */}
+        {controlProfile !== 'PC_DESKTOP' && !activePanel && !isPaused && !isGameOver && (
+          <div className="pointer-events-auto flex items-center justify-between gap-4 px-2 py-1">
+            <div className="grid grid-cols-3 gap-1 w-32 rounded-md border border-[#242B35] bg-[#0D1015]/90 p-1.5">
+              <div />
+              <button
+                type="button"
+                aria-label="Move Forward"
+                onPointerDown={() => holdVirtual('MOVE_FORWARD', true)}
+                onPointerUp={() => holdVirtual('MOVE_FORWARD', false)}
+                onPointerLeave={() => holdVirtual('MOVE_FORWARD', false)}
+                className="p-2 rounded bg-[#161B23] active:bg-amber-600 active:text-[#0B0D10] flex items-center justify-center"
+              >
+                <ArrowUp className="w-3.5 h-3.5" />
+              </button>
+              <div />
+              <button
+                type="button"
+                aria-label="Move Left"
+                onPointerDown={() => holdVirtual('MOVE_LEFT', true)}
+                onPointerUp={() => holdVirtual('MOVE_LEFT', false)}
+                onPointerLeave={() => holdVirtual('MOVE_LEFT', false)}
+                className="p-2 rounded bg-[#161B23] active:bg-amber-600 active:text-[#0B0D10] flex items-center justify-center"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                aria-label="Sprint"
+                onPointerDown={() => holdVirtual('SPRINT', true)}
+                onPointerUp={() => holdVirtual('SPRINT', false)}
+                onPointerLeave={() => holdVirtual('SPRINT', false)}
+                className="p-2 rounded bg-[#161B23] active:bg-amber-600 active:text-[#0B0D10] text-[9px] font-mono-tabular font-bold"
+              >
+                RUN
+              </button>
+              <button
+                type="button"
+                aria-label="Move Right"
+                onPointerDown={() => holdVirtual('MOVE_RIGHT', true)}
+                onPointerUp={() => holdVirtual('MOVE_RIGHT', false)}
+                onPointerLeave={() => holdVirtual('MOVE_RIGHT', false)}
+                className="p-2 rounded bg-[#161B23] active:bg-amber-600 active:text-[#0B0D10] flex items-center justify-center"
+              >
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+              <div />
+              <button
+                type="button"
+                aria-label="Move Backward"
+                onPointerDown={() => holdVirtual('MOVE_BACKWARD', true)}
+                onPointerUp={() => holdVirtual('MOVE_BACKWARD', false)}
+                onPointerLeave={() => holdVirtual('MOVE_BACKWARD', false)}
+                className="p-2 rounded bg-[#161B23] active:bg-amber-600 active:text-[#0B0D10] flex items-center justify-center"
+              >
+                <ArrowDown className="w-3.5 h-3.5" />
+              </button>
+              <div />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5 rounded-md border border-[#242B35] bg-[#0D1015]/90 p-2">
+              <button
+                type="button"
+                onClick={() => engine.inputManager.triggerVirtualAction('CROUCH')}
+                className={`px-2.5 py-2 rounded text-[11px] font-mono-tabular border cursor-pointer ${
+                  player.isCrouching
+                    ? 'bg-sky-500 border-sky-400 text-[#0B0D10] font-bold'
+                    : 'bg-[#161B23] border-[#28303D] text-[#E6E8EC]'
+                }`}
+              >
+                {isEs ? 'AGACHAR' : 'CROUCH'}
+              </button>
+              <button
+                type="button"
+                onClick={() => engine.inputManager.triggerVirtualAction('JUMP')}
+                className="px-2.5 py-2 rounded text-[11px] font-mono-tabular bg-[#161B23] border border-[#28303D] text-[#E6E8EC] active:bg-amber-600 cursor-pointer"
+              >
+                {isEs ? 'SALTAR' : 'JUMP'}
+              </button>
+              <button
+                type="button"
+                onClick={() => engine.inputManager.triggerVirtualAction('INTERACT')}
+                className="px-2.5 py-2 rounded text-[11px] font-mono-tabular bg-[#161B23] border border-[#28303D] text-[#E6E8EC] active:bg-amber-600 cursor-pointer"
+              >
+                {isEs ? 'USAR' : 'USE'}
+              </button>
+              <button
+                type="button"
+                onClick={() => engine.inputManager.triggerVirtualAction('RELOAD')}
+                className="px-2.5 py-2 rounded text-[11px] font-mono-tabular bg-[#161B23] border border-[#28303D] text-[#E6E8EC] active:bg-amber-600 cursor-pointer"
+              >
+                {isEs ? 'REC' : 'RLD'}
+              </button>
+              <button
+                type="button"
+                onClick={() => engine.combatManager.tryPlayerFire(Date.now())}
+                className="inline-flex items-center gap-1 px-3 py-2 rounded text-[11px] font-mono-tabular font-bold bg-amber-600 text-[#0B0D10] cursor-pointer"
+              >
+                <Crosshair className="w-3.5 h-3.5" />
+                <span>{isEs ? 'FUEGO' : 'FIRE'}</span>
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Modular Panel Switcher Dock */}
         <nav

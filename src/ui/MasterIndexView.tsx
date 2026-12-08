@@ -14,6 +14,10 @@ import {
 import { EngineSnapshot } from '../engine/useEngine';
 
 type ArchitectureSectionTab =
+  | 's1'
+  | 'wmpr'
+  | 's0'
+  | 'ai'
   | 'mi'
   | 'mdp'
   | 'sm'
